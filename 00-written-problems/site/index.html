@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONIA · Banco de Questões</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>ONIA · Banco de Questões</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="browse" role="tab">Banco</button>
+    <button class="tab" data-view="quiz" role="tab">Quiz</button>
+  </nav>
+  <p id="source-banner" class="banner" hidden></p>
+  <p id="load-error" class="banner error" hidden></p>
+</header>
+
+<main id="view-browse" class="view">
+  <section class="filters" aria-label="Filtros">
+    <label>Eixo
+      <select id="f-eixo"><option value="">Todos</option></select>
+    </label>
+    <label>Tipo
+      <select id="f-type">
+        <option value="">Todos</option>
+        <option value="mc">mc</option>
+        <option value="dissertation">dissertation</option>
+        <option value="practical">practical</option>
+        <option value="code_reading">code_reading</option>
+      </select>
+    </label>
+    <label>Dificuldade
+      <select id="f-difficulty"><option value="">Todas</option></select>
+    </label>
+    <label>Fase
+      <select id="f-phase"><option value="">Todas</option></select>
+    </label>
+    <label class="grow">Busca
+      <input id="f-search" type="search" placeholder="prompt, alternativas, tags…">
+    </label>
+    <button id="f-clear" class="ghost" type="button">Limpar</button>
+  </section>
+
+  <p id="counts" class="counts"></p>
+
+  <div class="layout">
+    <ul id="item-list" class="item-list"></ul>
+    <article id="item-detail" class="item-detail">
+      <p class="placeholder">Selecione uma questão.</p>
+    </article>
+  </div>
+</main>
+
+<main id="view-quiz" class="view" hidden>
+  <section id="quiz-start" class="quiz-start">
+    <p>Perguntas de múltipla escolha em ordem aleatória.</p>
+    <label class="inline">Filtrar pelo mesmo eixo/busca do Banco
+      <input id="quiz-use-filters" type="checkbox">
+    </label>
+    <button id="quiz-begin" type="button">Começar</button>
+    <button id="quiz-reset" type="button" class="ghost">Zerar progresso</button>
+    <p id="quiz-summary" class="counts"></p>
+  </section>
+
+  <section id="quiz-run" class="quiz-run" hidden>
+    <div class="quiz-head">
+      <span id="quiz-progress"></span>
+      <span id="quiz-score"></span>
+    </div>
+    <article id="quiz-card" class="quiz-card"></article>
+    <div id="quiz-feedback" class="feedback" hidden></div>
+    <button id="quiz-next" type="button" hidden>Próxima</button>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

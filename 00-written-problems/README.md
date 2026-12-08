@@ -10,8 +10,9 @@ A durable, drillable bank of ONIA written questions, migrated from the loose
 |------|------|
 | `questions.jsonl` | The bank: one JSON object per line, UTF-8, LF endings. |
 | `validate.py` | Stdlib schema + consistency check (accepts an optional path). Exit 0 means valid. |
-| `build.py` | Renders `questions.jsonl` into `exam.md` and `exam.html`. |
-| `exam.md`, `exam.html` | **Generated** - do not edit; run `build.py`. |
+| `build.py` | Renders `questions.jsonl` into `exam.md`. |
+| `exam.md` | **Generated** - do not edit; run `build.py`. |
+| `site/` | Dynamic viewer (`index.html`, `app.js`, `style.css`); reads the JSONL at runtime, no build step. |
 | `pending/questions.new.jsonl` | 20 generated ONIA-format items awaiting human review; not part of the bank. |
 | `source/` | Original raw material (old `question-bank/`): `questions.json`, `exam.md`, `exam.html`, `build.js`, `template.html`, `data/` PDFs and OCR text. Read-only reference. |
 
@@ -68,11 +69,38 @@ lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
 ```sh
 python 00-written-problems/validate.py   # exit 0 + per-type/per-eixo counts
 python 00-written-problems/validate.py 00-written-problems/pending/questions.new.jsonl
-python 00-written-problems/build.py      # writes exam.md and exam.html
+python 00-written-problems/build.py      # writes exam.md
 ```
 
 Both scripts resolve paths relative to their own file, so they work from any
 working directory.
+
+## Dynamic site (`site/`)
+
+`site/` is a static, build-free viewer: `index.html` + `app.js` + `style.css`,
+vanilla JS and no external assets. At load time it `fetch`es
+`../questions.jsonl` and renders the bank with filters (eixo, type, difficulty,
+phase, free-text search), an item detail with a reveal button, and a quiz mode
+whose progress is kept in `localStorage`. If `questions.jsonl` cannot be
+fetched it falls back to `../pending/questions.new.jsonl` and shows a banner
+with the loaded file. The JSONL stays the single source of truth; nothing is
+copied into `site/`.
+
+Browsers block `fetch` of local files over `file://`, so serve the folder:
+
+```sh
+python -m http.server 8000
+# then open http://localhost:8000/00-written-problems/site/
+```
+
+### GitHub Pages
+
+1. Push to `main`.
+2. Repo Settings -> Pages -> "Deploy from a branch", branch `main`, folder `/ (root)`.
+3. Open `https://<user>.github.io/<repo>/00-written-problems/site/`.
+
+Pages must serve the whole repository from the root (not just `site/`) so the
+relative `../questions.jsonl` fetch resolves.
 
 ## Migration notes (from `source/`)
 
