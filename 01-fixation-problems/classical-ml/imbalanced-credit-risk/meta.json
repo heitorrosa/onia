@@ -1,0 +1,12 @@
+{
+  "area": "classical-ml",
+  "syllabus": {
+    "ioai": 5,
+    "onia_eixo": "5-6",
+    "topic": "imbalanced classification, cost-sensitive thresholds and calibration"
+  },
+  "difficulty": "competition",
+  "estimated_minutes": 150,
+  "prerequisites": ["leakage-safe-target-encoding", "ROC-AUC / PR-AUC", "calibration basics"],
+  "libraries": ["numpy", "pandas", "scikit-learn"]
+}

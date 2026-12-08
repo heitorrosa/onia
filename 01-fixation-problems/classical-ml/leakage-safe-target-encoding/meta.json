@@ -1,0 +1,12 @@
+{
+  "area": "classical-ml",
+  "syllabus": {
+    "ioai": 5,
+    "onia_eixo": "5-6",
+    "topic": "categorical encoding, cross-validation and leakage"
+  },
+  "difficulty": "medium",
+  "estimated_minutes": 90,
+  "prerequisites": ["tabular-churn-baseline", "KFold cross-validation"],
+  "libraries": ["numpy", "pandas", "scikit-learn"]
+}

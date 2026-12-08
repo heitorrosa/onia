@@ -1,0 +1,12 @@
+{
+  "area": "classical-ml",
+  "syllabus": {
+    "ioai": 5,
+    "onia_eixo": "5-6",
+    "topic": "tabular preprocessing and classification baseline"
+  },
+  "difficulty": "easy",
+  "estimated_minutes": 45,
+  "prerequisites": ["pandas basics", "sklearn Pipeline API"],
+  "libraries": ["numpy", "pandas", "scikit-learn"]
+}

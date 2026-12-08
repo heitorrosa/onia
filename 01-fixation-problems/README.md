@@ -1,53 +1,96 @@
 # 01 - Fixation Problems
 
-Short, self-checking mechanics katas to rebuild the PyTorch / sklearn /
-Python-data muscle memory needed before real IOAI simulations. Two katas
-per syllabus group, 28 in total.
+Scoped, self-gradable implementation exercises for syllabus contents.
+Each exercise targets one content area and one concrete skill, ships its own
+small dataset, a starter with typed TODOs, a reference solution and a plain
+python checker. There is more than one exercise per content so a topic can
+be drilled from easy to competition grade.
 
-Each kata lives in `<group>/<kata>/`:
+No downloads: every dataset is either a small committed CSV or a
+deterministic generator script.
 
-- `kata.py` - docstring with the concept and syllabus reference, a stub
-  body with `TODO`, and a `if __name__ == "__main__":` self-check block.
-- `solutions/kata.py` - the reference implementation with the same check.
+## Exercise template
 
-The stub fails and the solution passes. Run everything with:
+An exercise lives in `<area>/<exercise>/` and must contain:
+
+| Path | Contract |
+|------|----------|
+| `instructions.md` | Scenario, dataset description, numbered tasks, deliverables and the grading command. Self-contained. |
+| `data/` | A small real CSV (or a deterministic generator). Committed, no network. |
+| `pipeline.py` | Starter: typed signatures, docstrings and `TODO` comments; every task raises `NotImplementedError`. |
+| `solutions/pipeline.py` | Reference implementation with the same public API. |
+| `tests/check.py` | Plain-python assertions, no `pytest` dependency. Runnable as `python tests/check.py`. |
+| `meta.json` | Syllabus area, topic, difficulty, estimated minutes, prerequisites, libraries. |
+
+### Checker convention
+
+`tests/check.py` resolves which pipeline to grade:
 
 ```bash
-python 01-fixation-problems/run_all.py
+python tests/check.py            # grades solutions/pipeline.py (must pass)
+python tests/check.py --starter  # grades pipeline.py (must fail while TODOs remain)
 ```
 
-`run_all.py` executes every `solutions/kata.py` as `__main__`, prints one
-`PASS <group>/<kata>` line per kata and exits non-zero on any failure.
+Exit code 0 means pass, non-zero means fail. Checkers assert on shapes,
+metric thresholds, exact formulas, determinism, no train/test leakage and
+at least one edge case.
 
-## Index
+### meta.json
 
-| Kata | Concept | Syllabus area | Prerequisite |
-|------|---------|---------------|--------------|
-| `python-data/numpy-broadcast` | Column standardization with keepdims broadcasting | Python & data (numpy) | none |
-| `python-data/pandas-matplotlib` | GroupBy means and bar-chart heights | Python & data (pandas, matplotlib) | none |
-| `sklearn-api/split-pipeline` | Train/test split + scaler/classifier Pipeline | Classical ML (sklearn API) | numpy-broadcast |
-| `sklearn-api/grid-search` | GridSearchCV over tree depth | Classical ML (model selection) | split-pipeline |
-| `metrics-eval/prf-confusion` | Precision/recall/F1 from a confusion matrix | Evaluation (classification) | none |
-| `metrics-eval/roc-auc` | ROC-AUC by pairwise ranking | Evaluation (ranking) | prf-confusion |
-| `pytorch-tensors/broadcast-shape` | Row normalization and multi-head reshape | Deep learning (tensors) | none |
-| `pytorch-tensors/mask-index` | Boolean masks and scatter one-hot | Deep learning (tensors) | broadcast-shape |
-| `autograd/manual-gradient` | Hand gradient vs autograd | Deep learning (autograd) | pytorch-tensors |
-| `autograd/backward-chain` | Chain rule through a tiny graph | Deep learning (autograd) | manual-gradient |
-| `nn-module/linear-module` | A Linear layer as nn.Module | Deep learning (nn.Module) | autograd |
-| `nn-module/sequential-mlp` | Sequential MLP + parameter count | Deep learning (nn.Module) | linear-module |
-| `training-loop/sgd-fit` | Manual SGD for linear regression | Deep learning (training) | autograd |
-| `training-loop/early-stop` | Early stopping on a loss curve | Deep learning (training) | sgd-fit |
-| `dataloader-augment/dataloader-batches` | TensorDataset + DataLoader batching | Deep learning (data pipeline) | pytorch-tensors |
-| `dataloader-augment/seeded-augment` | Reproducible random flip | Deep learning (augmentation) | dataloader-batches |
-| `gpu-device/device-agnostic` | Pick device and move tensors | Deep learning (devices) | pytorch-tensors |
-| `gpu-device/tensor-roundtrip` | Dtype and device round-trips | Deep learning (devices) | device-agnostic |
-| `optimizers-schedulers/optimizer-step` | One SGD vs Adam step | Deep learning (optimizers) | training-loop |
-| `optimizers-schedulers/steplr-schedule` | StepLR learning-rate history | Deep learning (schedulers) | optimizer-step |
-| `cv-pipeline/conv-shape` | Conv2d output-shape arithmetic | Computer vision (CNN) | pytorch-tensors |
-| `cv-pipeline/hwc-to-chw` | HWC uint8 to normalized CHW | Computer vision (preprocessing) | none |
-| `nlp-pipeline/vocab-encode` | Vocabulary build and encode/decode | NLP (tokenization) | python-data |
-| `nlp-pipeline/pad-mask` | Padding and attention masks | NLP (batching) | vocab-encode |
-| `audio-pipeline/frame-signal` | Overlapping framing | Audio (features) | python-data |
-| `audio-pipeline/fft-peak` | Dominant frequency via FFT | Audio (spectral) | frame-signal |
-| `rl-basics/epsilon-greedy` | Epsilon-greedy action choice | Reinforcement learning | python-data |
-| `rl-basics/q-update` | Q-learning update + greedy policy | Reinforcement learning | epsilon-greedy |
+```json
+{
+  "area": "classical-ml",
+  "syllabus": {"ioai": 5, "onia_eixo": "5-6", "topic": "..."},
+  "difficulty": "easy | medium | competition",
+  "estimated_minutes": 45,
+  "prerequisites": ["..."],
+  "libraries": ["numpy", "pandas", "scikit-learn"]
+}
+```
+
+Only libraries actually installed in the environment may be listed.
+
+## IOAI area map
+
+Working map of the five IOAI syllabus areas to folders (the official
+syllabus PDF is linked from the repository root README):
+
+| # | IOAI area | Folder | ONIA eixo | Status |
+|---|-----------|--------|-----------|--------|
+| 1 | Python, data handling and scientific computing | `python-data/` | 1-2 | to fill |
+| 2 | Classical machine learning, model selection and evaluation | `classical-ml/` | 5-6 | **3 exercises implemented** |
+| 3 | Deep learning: tensors, autograd, training and architectures | `deep-learning/` | 7-9 | to fill |
+| 4 | Applied domains: computer vision, NLP, audio, multimodal | `applied-domains/` | 10-12 | to fill |
+| 5 | Reinforcement learning and agents | `reinforcement-learning/` | 13-14 | to fill |
+
+The ONIA column is provisional; confirm the eixo names against the current
+ONIA syllabus before relying on them.
+
+## Implemented exercises
+
+### `classical-ml/` (IOAI area 2, ONIA eixos 5-6)
+
+| Exercise | Difficulty | Minutes | Topic |
+|----------|------------|---------|-------|
+| `tabular-churn-baseline` | easy | 45 | pandas loading, stratified split, `ColumnTransformer`, imputation, classification metrics |
+| `leakage-safe-target-encoding` | medium | 90 | smoothed target encoding, out-of-fold cross-validation, leakage detection |
+| `imbalanced-credit-risk` | competition | 150 | imbalanced classification, PR-AUC, Brier calibration, cost-sensitive threshold |
+
+Run all three reference solutions:
+
+```bash
+python 01-fixation-problems/classical-ml/tabular-churn-baseline/tests/check.py
+python 01-fixation-problems/classical-ml/leakage-safe-target-encoding/tests/check.py
+python 01-fixation-problems/classical-ml/imbalanced-credit-risk/tests/check.py
+```
+
+## Adding an exercise
+
+1. Pick the area folder and a skill not already covered there.
+2. Write `instructions.md` first; keep it gradable and self-contained.
+3. Commit the data (small CSV) or a deterministic generator.
+4. Write `pipeline.py` with typed TODOs, then `solutions/pipeline.py`.
+5. Write `tests/check.py` with the `--starter` convention and at least one
+   edge case.
+6. Fill `meta.json`.
+7. Verify: solution checker exits 0, starter checker exits non-zero.
