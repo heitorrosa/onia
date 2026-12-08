@@ -345,7 +345,7 @@ function startApp() {
       var box = $('answer-box');
       var parts = [];
       parts.push('<p><strong>Resposta:</strong> ' + (rec.answer ? escapeHtml(rec.answer) : '<em>não definida</em>') + '</p>');
-      if (rec.rubric) parts.push('<h3>Rubrica</h3>' + mdToHtml(rec.rubric));
+      if (rec.dissertation) parts.push('<h3>Dissertação</h3>' + mdToHtml(rec.dissertation));
       if (rec.solution_md) parts.push('<h3>Resolução</h3>' + mdToHtml(rec.solution_md));
       box.innerHTML = parts.join('');
       box.hidden = false;

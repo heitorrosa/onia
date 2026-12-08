@@ -15,7 +15,7 @@ DEFAULT = HERE / "questions.jsonl"
 
 TYPES = {"mc", "code_reading", "practical", "dissertation"}
 REQUIRED = ["id", "eixo", "phase", "type", "prompt_md", "assets", "choices", "answer",
-            "rubric", "solution_md", "points", "difficulty", "source", "tags"]
+            "dissertation", "solution_md", "points", "difficulty", "source", "tags"]
 ID_RE = re.compile(r"^onia-q\d{3}$")
 
 
@@ -95,7 +95,7 @@ def check(rec, lineno, seen, prompts):
         elif rec["type"] == "mc" and answer not in labels:
             err("answer %r is not one of the choice labels %s" % (answer, labels))
 
-    for key in ("rubric", "solution_md"):
+    for key in ("dissertation", "solution_md"):
         if rec[key] is None:
             err("%s is required (null)" % key)
         elif not isinstance(rec[key], str):
