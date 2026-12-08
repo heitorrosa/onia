@@ -97,12 +97,33 @@ function shuffle(array) {
 
 /* ---------- minimal markdown ---------- */
 
+/* KaTeX when it loaded (vendored or CDN), plain delimited text otherwise. */
+function renderMath(tex, displayMode) {
+  if (typeof katex !== 'undefined' && katex && typeof katex.renderToString === 'function') {
+    try {
+      return katex.renderToString(tex, { displayMode: !!displayMode, throwOnError: false });
+    } catch (e) { /* fall through to plain text */ }
+  }
+  var open = displayMode ? '$$' : '$';
+  return '<span class="math">' + escapeHtml(open + tex + open) + '</span>';
+}
+
 function inline(text) {
-  var s = escapeHtml(text);
-  s = s.replace(/`([^`]+)`/g, function (_, code) { return '<code>' + code + '</code>'; });
+  var stash = [];
+  function keep(html) {
+    stash.push(html);
+    return '\u0000' + (stash.length - 1) + '\u0000';
+  }
+  var s = String(text == null ? '' : text);
+  /* Code spans and math are pulled out before markdown so their contents stay literal. */
+  s = s.replace(/`([^`]+)`/g, function (_, code) { return keep('<code>' + escapeHtml(code) + '</code>'); });
+  s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, function (_, display, single) {
+    return keep(renderMath(display != null ? display : single, display != null));
+  });
+  s = escapeHtml(s);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
-  s = s.replace(/\$([^$]+)\$/g, '<span class="math">$1</span>');
+  s = s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return stash[+i]; });
   return s;
 }
 
@@ -542,6 +563,8 @@ if (typeof module !== 'undefined' && module.exports) {
     countBy: countBy,
     uniqueValues: uniqueValues,
     shuffle: shuffle,
+    inline: inline,
+    renderMath: renderMath,
     mdToHtml: mdToHtml
   };
 }
