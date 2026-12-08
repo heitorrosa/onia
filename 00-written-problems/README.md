@@ -29,8 +29,8 @@ Every line is an object with exactly these keys:
 | `assets` | list of strings | Paths to images/files. Empty until assets are added. |
 | `choices` | list of `{label, text}` | Alternatives for `mc`; empty otherwise. `label` is `A`-`E`. |
 | `answer` | string or null | Correct choice label for `mc`. `null` when not derivable from the source. |
-| `rubric` | string or null | Grading rubric. `null` in the migration (none existed). |
-| `solution_md` | string or null | Explanation / resolution text carried over from the original exam material. |
+| `rubric` | string | Grading rubric / justification of the answer. Required (non-empty). |
+| `solution_md` | string | Explanation / resolution text. Required (non-empty). |
 | `points` | int or null | Points for the item (10 in the source). |
 | `difficulty` | string or null | Not derivable from the source; `null` for a human to fill. |
 | `source` | string | Provenance of the migrated item (original question bank file and exam section). |
@@ -115,4 +115,11 @@ relative `../questions.jsonl` fetch resolves.
 - `solution_md`/`answer` come from the original exam material only when its section
   actually matches the `questions.json` statement (text similarity >= 0.5).
   13 items had a mismatched section and were left without a solution.
-- `phase`, `rubric`, `difficulty` are `null`: the source does not contain them.
+- `phase`, `difficulty` are `null`: the source does not contain them.
+- `rubric` and `solution_md` are required: the bank was completed by authoring the
+  missing text from each item's own choices and remaining solution. Records whose
+  content was rewritten or completed carry the `authored` tag for human review
+  (`onia-q060`, `onia-q062`, `onia-q070`, `onia-q089`).
+- `onia-q070`: the source resolution cited "alternativa E", but the item only has
+  A-D. The correct interpretation of IDF is alternative B, adopted as the answer;
+  the rubric records this consistency fix.

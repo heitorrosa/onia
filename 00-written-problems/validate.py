@@ -96,8 +96,12 @@ def check(rec, lineno, seen, prompts):
             err("answer %r is not one of the choice labels %s" % (answer, labels))
 
     for key in ("rubric", "solution_md"):
-        if rec[key] is not None and not isinstance(rec[key], str):
-            err("%s must be a string or null" % key)
+        if rec[key] is None:
+            err("%s is required (null)" % key)
+        elif not isinstance(rec[key], str):
+            err("%s must be a string" % key)
+        elif not rec[key].strip():
+            err("%s must be a non-empty string" % key)
     if rec["points"] is not None and (not isinstance(rec["points"], int) or rec["points"] <= 0):
         err("points must be a positive int or null")
     if rec["difficulty"] is not None and not isinstance(rec["difficulty"], str):
@@ -143,15 +147,12 @@ def main(argv):
     by_eixo = Counter(r["eixo"] for r in records)
     by_phase = Counter(str(r["phase"]) for r in records)
     mc_no_answer = [r["id"] for r in records if r["type"] == "mc" and r["answer"] is None]
-    no_solution = [r["id"] for r in records if r["solution_md"] is None]
     print("OK: %d records valid (%s)" % (len(records), path.name))
     print("per type: " + ", ".join("%s=%d" % (t, by_type.get(t, 0)) for t in sorted(TYPES)))
     print("per eixo: " + ", ".join("eixo%d=%d" % (e, by_eixo.get(e, 0)) for e in range(1, 9)))
     print("per phase: " + ", ".join("%s=%d" % (p, n) for p, n in sorted(by_phase.items())))
     if mc_no_answer:
         print("WARN: %d mc without answer (needs-human): %s" % (len(mc_no_answer), ", ".join(mc_no_answer)))
-    if no_solution:
-        print("WARN: %d without solution_md: %s" % (len(no_solution), ", ".join(no_solution)))
     return 0
 
 

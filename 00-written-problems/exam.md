@@ -1894,6 +1894,34 @@ Em um Transformer, o mecanismo de atenção (attention) é o componente central 
 
 **c)** O mecanismo de **Multi-Head Attention** usa múltiplas cabeças de atenção. Explique por que múltiplas cabeças são mais eficazes que uma única cabeça e como as saídas das cabeças são combinadas. (4 pts)
 
+### Resolução
+
+**a) Query, Key e Value**
+
+- **Query (Q):** vetor que representa o que a posição atual "procura" nas demais posições; é a consulta feita contra as chaves.
+- **Key (K):** vetor que representa "o que cada posição oferece" para ser comparado com a query; o produto Q·K mede a compatibilidade entre a posição atual e cada posição candidata.
+- **Value (V):** vetor que carrega o conteúdo efetivamente agregado; depois que o softmax transforma as compatibilidades em pesos, a saída é a média ponderada dos values.
+
+Intuição: Q é a pergunta, K é o rótulo de cada item e V é o conteúdo do item. O mecanismo decide "a quem prestar atenção" comparando Q com K e então "o que trazer" ponderando V.
+
+**b) Fórmula e fator de escala**
+
+$$\text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+
+O fator $1/\sqrt{d_k}$ (com $d_k$ a dimensão das chaves) controla a magnitude dos scores de produto escalar. Sem ele, quando $d_k$ é grande os scores têm variância alta e crescem em módulo; o softmax satura (distribuição quase one-hot) e seus gradientes ficam muito pequenos, dificultando o aprendizado. Dividir por $\sqrt{d_k}$ mantém a variância dos scores aproximadamente 1, deixando o softmax numa faixa com gradiente útil.
+
+**c) Multi-Head Attention**
+
+Uma única cabeça produz uma única distribuição de pesos. Várias cabeças projetam Q, K e V com matrizes aprendidas distintas ($W_i^Q, W_i^K, W_i^V$), permitindo focar ao mesmo tempo em diferentes tipos de relação (dependência sintática, correferência, posição) e em diferentes subespaços de representação:
+
+$$\text{head}_i=\text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
+
+As saídas das cabeças são concatenadas e projetadas por uma matriz final $W^O$:
+
+$$\text{MultiHead}(Q,K,V)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)\,W^O$$
+
+Com $h$ cabeças de dimensão $d_k=d_{\text{model}}/h$ o custo é aproximadamente o de uma atenção única de dimensão $d_{\text{model}}$, mas a representação captura uma gama mais rica de relações.
+
 ---
 
 ## onia-q061 · Questão 58 · Eixo 6 · dissertation · 10 pts
@@ -1987,6 +2015,24 @@ Com entrada 2×2 e pooling 2×2, a saída é 1×1.
 $MaxPool = max(0, 0, 1, 0) = 1$
 
 **Resultado final: [[1]]**
+
+### Resolução
+
+Entrada 4×4, filtro vertical 3×3, valid padding → saída 2×2.
+
+**Convolução (sem flip do filtro):**
+- (0,0) = 1·(−1)+2·0+0·1 + 3·(−1)+1·0+2·1 + 0·(−1)+3·0+1·1 = −1
+- (0,1) = 2·(−1)+0·0+1·1 + 1·(−1)+2·0+0·1 + 3·(−1)+1·0+2·1 = −3
+- (1,0) = 3·(−1)+1·0+2·1 + 0·(−1)+3·0+1·1 + 2·(−1)+0·0+3·1 = 1
+- (1,1) = 1·(−1)+2·0+0·1 + 3·(−1)+1·0+2·1 + 0·(−1)+3·0+1·1 = −1
+
+Mapa antes da ativação: $\begin{bmatrix}-1 & -3\\ 1 & -1\end{bmatrix}$
+
+**ReLU** ($\max(0,x)$): $\begin{bmatrix}0 & 0\\ 1 & 0\end{bmatrix}$
+
+**Max Pooling 2×2** sobre o mapa 2×2: $\max(0,0,1,0)=1$
+
+**Resultado final: $[[1]]$**
 
 ---
 
@@ -2177,9 +2223,13 @@ Em Processamento de Linguagem Natural, o TF-IDF é usado para ponderar termos em
 - **C)** IDF mede a similaridade semântica entre dois termos.
 - **D)** IDF normaliza a contagem de termos pelo tamanho do documento.
 
+**Resposta:** B
+
 ### Resolução
 
-A alternativa E está correta porque o IDF (Inverse Document Frequency) mede a importância de um termo considerando sua raridade no corpus. Termos que aparecem em poucos documentos recebem IDF alto, indicando que são mais informativos e discriminantes. A fórmula é IDF(t) = log(N / df(t)), onde N é o total de documentos e df(t) é o número de documentos que contêm o termo. A alternativa B está parcialmente correta, mas E é mais precisa e completa. A alternativa A descreve TF (term frequency). A alternativa C descreve similaridade semântica (cosine similarity). A alternativa D descreve normalização de documentos.
+A alternativa B está correta porque o IDF (Inverse Document Frequency) mede a importância de um termo pela sua raridade no corpus: $\text{IDF}(t)=\log(N/df(t))$, onde $N$ é o número total de documentos e $df(t)$ é o número de documentos que contêm o termo. Assim, um termo presente em muitos documentos tem $df(t)$ alto e IDF baixo (pouco discriminante), enquanto um termo raro recebe IDF alto. A alternativa A descreve TF (term frequency), não IDF. A alternativa C descreve similaridade semântica (por exemplo, cosine similarity). A alternativa D descreve normalização pelo tamanho do documento, que não é o papel do IDF.
+
+Nota de revisão: a resolução original citava "alternativa E", mas o item possui apenas as alternativas A-D; a alternativa que corresponde à interpretação correta do IDF é a B, adotada como gabarito.
 
 ---
 
@@ -2712,6 +2762,27 @@ Um time de NLP precisa avaliar um chatbot de atendimento ao cliente que responde
 **b)** Além das métricas quantitativas, explique como um protocolo de avaliação qualitativa com humanos (human evaluation) poderia ser estruturado, definindo pelo menos 3 critérios de avaliação. (3 pts)
 
 **c)** Explique por que apenas a acurácia (percentual de respostas corretas) não é suficiente para avaliar um chatbot, e qual problema pode surgir se o chatbot sempre responde "não sei". (3 pts)
+
+### Resolução
+
+**a) Quatro métricas quantitativas**
+
+1. **Acurácia / taxa de acerto por intenção:** proporção de respostas corretas (útil quando há gabarito por FAQ).
+2. **F1-Score (macro):** média harmônica de precisão e recall por intenção; o macro impede que intenções frequentes escondam as raras.
+3. **Recall@k / MRR:** mede se a resposta certa está entre as primeiras recuperadas na base de conhecimento, avaliando o componente de busca.
+4. **Latência e taxa de escalonamento:** tempo de resposta (p50/p95) e fração de conversas encaminhadas a humano; complementarmente, taxa de resolução no primeiro contato e CSAT automático por sentimento.
+
+**b) Protocolo de avaliação humana**
+
+- Amostragem estratificada de conversas reais (por intenção e nível de confiança), cega quanto à versão, com duplas de avaliadores e concordância (kappa).
+- Critérios (mínimo 3): **corretude** (resolve a dúvida?), **fluência/clareza** (texto natural, sem erro), **utilidade/empatia** (tom adequado) e **segurança** (não inventa, não expõe dados, encaminha quando não sabe).
+- Escala ordinal (1–5) por critério, com guia de anotação e exemplos ancorados; um terceiro revisa divergências.
+
+**c) Limitações da acurácia**
+
+A acurácia agrega tudo em um número e esconde o custo assimétrico dos erros: com intenções desbalanceadas, acertar sempre a classe majoritária infla o valor sem resolver as perguntas raras. Não distingue erro grave de erro leve, não mede relevância, tom nem latência, e depende de um gabarito nem sempre disponível.
+
+Se o chatbot sempre responde "não sei", ele zera o recall útil: a acurácia pode parecer razoável porque "não sei" é aceitável em casos ambíguos, mas a resolução cai, o esforço é transferido ao humano e o valor do produto some. Por isso se medem recall, taxa de escalonamento e satisfação junto da acurácia.
 
 ---
 
