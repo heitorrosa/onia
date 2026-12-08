@@ -1,7 +1,7 @@
 # 00-written-problems
 
 A durable, drillable bank of ONIA written questions, migrated from the loose
-`question-bank/` data (now `source/`). One JSON record per line in
+`question-bank/` data. One JSON record per line in
 `questions.jsonl`; `validate.py` checks it and `build.py` renders it.
 
 ## Files
@@ -14,7 +14,6 @@ A durable, drillable bank of ONIA written questions, migrated from the loose
 | `exam.md` | **Generated** - do not edit; run `build.py`. |
 | `site/` | Dynamic viewer (`index.html`, `app.js`, `style.css`); reads the JSONL at runtime, no build step. |
 | `pending/questions.new.jsonl` | 20 generated ONIA-format items awaiting human review; not part of the bank. |
-| `source/` | Original raw material (old `question-bank/`): `questions.json`, `exam.md`, `exam.html`, `build.js`, `template.html`, `data/` PDFs and OCR text. Read-only reference. |
 
 ## Record schema
 
@@ -31,10 +30,10 @@ Every line is an object with exactly these keys:
 | `choices` | list of `{label, text}` | Alternatives for `mc`; empty otherwise. `label` is `A`-`E`. |
 | `answer` | string or null | Correct choice label for `mc`. `null` when not derivable from the source. |
 | `rubric` | string or null | Grading rubric. `null` in the migration (none existed). |
-| `solution_md` | string or null | Explanation / resolution text from `source/exam.md`. |
+| `solution_md` | string or null | Explanation / resolution text carried over from the original exam material. |
 | `points` | int or null | Points for the item (10 in the source). |
 | `difficulty` | string or null | Not derivable from the source; `null` for a human to fill. |
-| `source` | string | Provenance: `source/questions.json#N; source/exam.md#Qxx`. |
+| `source` | string | Provenance of the migrated item (original question bank file and exam section). |
 | `tags` | list of strings | Matched eixo keywords (heuristic), for filtering. |
 
 `answer` is only set when the source states it (e.g. "A alternativa B está
@@ -102,7 +101,7 @@ python -m http.server 8000
 Pages must serve the whole repository from the root (not just `site/`) so the
 relative `../questions.jsonl` fetch resolves.
 
-## Migration notes (from `source/`)
+## Migration notes
 
 - Text is UTF-8 with `\r` stripped and a conservative mojibake repair (no
   mojibake remained after the move). A lossless check confirmed every word of
@@ -111,10 +110,9 @@ relative `../questions.jsonl` fetch resolves.
   `code_reading` for code; else `practical` when it has concrete computation
   (formulas, tables, "calcule/determine/..."), otherwise `dissertation`.
   The source `type` labels were unreliable and were not trusted.
-- `eixo`: keyword scoring over the eight axis descriptions from
-  `source/data/Syllabus_da_2_ONIA.pdf_by_PaddleOCR-VL-1.6.md`. It is a first
-  pass for human review, not ground truth.
-- `solution_md`/`answer` come from `source/exam.md` only when its section
+- `eixo`: keyword scoring over the eight axis descriptions from the ONIA
+  syllabus (OCR text). It is a first pass for human review, not ground truth.
+- `solution_md`/`answer` come from the original exam material only when its section
   actually matches the `questions.json` statement (text similarity >= 0.5).
   13 items had a mismatched section and were left without a solution.
 - `phase`, `rubric`, `difficulty` are `null`: the source does not contain them.
