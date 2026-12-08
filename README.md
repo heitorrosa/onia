@@ -16,7 +16,7 @@ A repository dedicated to study for the ONIA (Olimpíada Nacional de Inteligênc
 #
 
 ### Syllabus
-* [IOAI Kazakhstan Syllabus](https://ioai-official.org/wp-content/uploads/2025/10/Syllabus.pdf) 
+* [IOAI Singapore Syllabus](https://ioai-official.org/wp-content/uploads/2026/11/IOAI_Syllabus.pdf)
 * [2nd ONIA Syllabus](https://www.oniabrasil.com.br/assets/files/Syllabus_da_2_ONIA.pdf) 
 
 ### Related repositories and content
