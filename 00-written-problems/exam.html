@@ -58,6 +58,53 @@
 <li><strong>C)</strong> O agente escolhe aleatoriamente 90% das vezes e explora a melhor ação conhecida 10% das vezes</li>
 <li><strong>D)</strong> O agente não realiza nenhuma exploração, apenas exploita</li>
 </ol>
+<p class="answer"><strong>Resposta:</strong> B</p>
+<details><summary>Resolução</summary><div class="solution"><strong>a) Estratégia ε-greedy</strong>
+
+A estratégia ε-greedy é usada em aprendizado por reforço para equilibrar exploração e exploitação. Em cada passo de decisão:
+
+- Com probabilidade <strong>1 − ε</strong>, o agente <strong>explora</strong> — escolhe uma ação aleatória (uniforme entre todas as ações disponíveis).
+- Com probabilidade <strong>ε</strong>, o agente <strong>explora</strong> — escolhe aleatoriamente uma das ações disponíveis.
+
+Na verdade, a definição correta é:
+- Com probabilidade <strong>1 − ε</strong>, o agente <strong>explora</strong> — escolhe a melhor ação segundo a função Q (exploita o que já sabe).
+- Com probabilidade <strong>ε</strong>, o agente <strong>explora</strong> — escolhe uma ação aleatoriamente.
+
+<strong>Papel do ε:</strong> O ε controla o grau de exploração. Valores maiores de ε significam mais exploração aleatória; valores menores significam mais exploitação da melhor ação conhecida.
+
+---
+
+<strong>b) Comportamento para diferentes valores de ε</strong>
+
+- <strong>ε = 0,1:</strong> O agente explora a melhor ação com 90% das vezes e escolhe aleatoriamente com 10%. Há um pouco de exploração para descobrir possivelmente melhores estratégias.
+
+- <strong>ε = 0:</strong> O agente <strong>sempre</strong> escolhe a melhor ação conhecida (100% exploitação). Não há exploração. Se a política ótima já foi descoberta, funciona bem. Caso contrário, pode ficar preso em uma subótima.
+
+- <strong>ε = 1:</strong> O agente <strong>sempre</strong> escolhe uma ação aleatoriária (100% exploração). Não exploita nada do que aprendeu. O comportamento é puramente aleatório, como um agente que não aprendeu nada.
+
+<strong>Comparação:</strong> ε = 0 é pura exploitação (pode não encontrar o ótimo), ε = 1 é pura exploração (nunca usa o que aprendeu), e ε = 0,1 é um equilíbrio razoável entre os dois extremos.
+
+---
+
+<strong>c) Probabilidade de escolha com ε = 0,2 e 4 ações</strong>
+
+Dados: Q(a₁) = 0,8, Q(a₂) = 0,5, Q(a₃) = 0,9, Q(a₄) = 0,3, ε = 0,2, 4 ações.
+
+Com ε = 0,2:
+- Probabilidade de escolher aleatoriamente: 0,2 (20%)
+- Probabilidade de exploitar a melhor ação: 0,8 (80%)
+
+A melhor ação é a₃ (Q = 0,9).
+
+<strong>Probabilidade de cada ação:</strong>
+- P(a₁) = 0,2 × (1/4) = 0,05 = <strong>5%</strong> (chance aleatória)
+- P(a₂) = 0,2 × (1/4) = 0,05 = <strong>5%</strong> (chance aleatória)
+- P(a₃) = 0,8 + 0,2 × (1/4) = 0,8 + 0,05 = <strong>0,85 = 85%</strong> (exploitação + chance aleatória)
+- P(a₄) = 0,2 × (1/4) = 0,05 = <strong>5%</strong> (chance aleatória)
+
+<strong>Verificação:</strong> 5% + 5% + 85% + 5% = 100% ✓
+
+---</div></details>
 </section>
 <section class="q" id="onia-q004">
 <h2>onia-q004 <span class="meta">Questão 21 · Eixo 5 · mc · 10 pts</span></h2>
@@ -86,7 +133,7 @@
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque descreve a hierarquia de features em CNNs: camadas rasas (próximas da entrada) extraem padrões de baixo nível como bordas e texturas, enquanto camadas profundas combinam esses padrões para formar representações de alto nível como partes de objetos e objetos inteiros. A alternativa A está incorreta porque transfer learning envolve reutilizar pesos pré-treinados, não herança por poda. A alternativa C está incorreta porque data augmentation é uma técnica de pré-processamento, não uma característica da arquitetura. As alternativas D e E descrevem técnicas de regularização, não o conceito de hierarquia de features.</div></details>
 </section>
 <section class="q" id="onia-q006">
-<h2>onia-q006 <span class="meta">Questão 34 · Eixo 3 · dissertation · 10 pts</span></h2>
+<h2>onia-q006 <span class="meta">Questão 34 · Eixo 5 · dissertation · 10 pts</span></h2>
 <div class="prompt">Um dataset de classificação binária possui 1000 amostras: 950 da classe majoritária e 50 da classe minoritária. O pesquisador aplica SMOTE com k=5 vizinhos para equilibrar as classes.
 
 <strong>a)</strong> Qual é o problema de usar apenas random oversampling (duplicação) neste caso? (3 pts)
@@ -121,7 +168,7 @@ Isso gera pontos sintéticos que estão &quot;entre&quot; amostras reais, criand
 O dataset passa de um desbalanceamento de 19:1 (950/50) para um desbalanceamento de <strong>1,9:1</strong> (950/500), o que é muito mais equilibrado para treinar o modelo de classificação.</div></details>
 </section>
 <section class="q" id="onia-q007">
-<h2>onia-q007 <span class="meta">Questão 100 · Eixo 4 · practical · 10 pts</span></h2>
+<h2>onia-q007 <span class="meta">Questão 100 · Eixo 5 · practical · 10 pts</span></h2>
 <div class="prompt">Um sistema de recomendação retornou as seguintes 5 recomendações (ordenadas por relevância):
 
 | Posição | Documento | Relevante? |
@@ -145,6 +192,46 @@ O dataset contém um total de 10 documentos relevantes.
 $$\text{Precision@K} = \frac{\text{nº de relevantes nos top-K}}{K}$$
 
 $$\text{Recall@K} = \frac{\text{nº de relevantes nos top-K}}{\text{total de relevantes}}$$</div>
+<details><summary>Resolução</summary><div class="solution"><strong>a) Precision@3</strong>
+
+<strong>Dados:</strong>
+- Top-3 recomendações: Doc A (relevante), Doc B (não relevante), Doc C (relevante)
+- Número de relevantes nos top-3: 2 (Doc A e Doc C)
+
+<strong>Fórmula:</strong>
+Precision@K = (nº de relevantes nos top-K) / K
+
+Precision@3 = 2 / 3 ≈ <strong>0,667 (ou 66,7%)</strong>
+
+---
+
+<strong>b) Recall@3</strong>
+
+<strong>Dados:</strong>
+- Número de relevantes nos top-3: 2 (Doc A e Doc C)
+- Total de relevantes no dataset: 10
+
+<strong>Fórmula:</strong>
+Recall@K = (nº de relevantes nos top-K) / (total de relevantes)
+
+Recall@3 = 2 / 10 = <strong>0,2 (ou 20%)</strong>
+
+---
+
+<strong>c) Precision@5 e Recall@5</strong>
+
+<strong>Precision@5:</strong>
+- Top-5 recomendações: Doc A (relevante), Doc B (não relevante), Doc C (relevante), Doc D (relevante), Doc E (não relevante)
+- Número de relevantes nos top-5: 3 (Doc A, Doc C, Doc D)
+- K = 5
+
+Precision@5 = 3 / 5 = <strong>0,6 (ou 60%)</strong>
+
+<strong>Recall@5:</strong>
+- Número de relevantes nos top-5: 3 (Doc A, Doc C, Doc D)
+- Total de relevantes no dataset: 10
+
+Recall@5 = 3 / 10 = <strong>0,3 (ou 30%)</strong></div></details>
 </section>
 <section class="q" id="onia-q008">
 <h2>onia-q008 <span class="meta">Questão 02 · Eixo 5 · mc · 10 pts</span></h2>
@@ -199,7 +286,7 @@ $$\text{Recall@K} = \frac{\text{nº de relevantes nos top-K}}{\text{total de rel
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque o dropout desativa aleatoriamente 30% dos neurônios durante cada iteração de treinamento, forçando a rede a não depender de neurônios específicos e aprendendo representações mais robustas e redundantes. Isso funciona como uma forma de regularização que reduz overfitting. A alternativa A está incorreta porque o dropout não remove permanentemente neurônios — eles são desativados apenas naquela iteração. A alternativa C descreve uma técnica diferente (redução de learning rate). A alternativa D está incorreta porque dropout não zera pesos — zera ativações. A alternativa E é o oposto do efeito real.</div></details>
 </section>
 <section class="q" id="onia-q012">
-<h2>onia-q012 <span class="meta">Questão 64 · Eixo 4 · dissertation · 10 pts</span></h2>
+<h2>onia-q012 <span class="meta">Questão 64 · Eixo 5 · dissertation · 10 pts</span></h2>
 <div class="prompt">Em um sistema de recomendação de filmes, o pesquisador deseja representar as preferências dos usuários para gerar recomendações.
 
 <strong>a)</strong> Compare as abordagens de filtragem colaborativa (collaborative filtering) e filtragem baseada em conteúdo (content-based filtering). Cite uma vantagem e uma desvantagem de cada. (4 pts)
@@ -236,7 +323,7 @@ O <strong>cold start</strong> ocorre quando um sistema de recomendação não te
 - <strong>Model-based (baseada em modelo):</strong> Treina um modelo matemático que aprende padrões a partir dos dados de interação e usa esse modelo para fazer previsões. <strong>Exemplo:</strong> Fatoração de matrizes (Matrix Factorization) — decompor a matriz de usuários×itens em matrizes menores que capturam fatores latentes.</div></details>
 </section>
 <section class="q" id="onia-q013">
-<h2>onia-q013 <span class="meta">Questão 28 · Eixo 4 · mc · 10 pts</span></h2>
+<h2>onia-q013 <span class="meta">Questão 28 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Em um sistema de recomendação de filmes, um novo usuário acabou de se cadastrar e ainda não avaliou nenhum filme. Ao mesmo tempo, um novo filme foi adicionado ao catálogo sem nenhuma avaliação de usuários. Qual conceito de aprendizado de máquina descreve esse problema e quais das seguintes abordagens são VIÁVEIS para mitigá-lo?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> O problema é overfitting; a solução é aumentar o tamanho do dataset com mais filmes.</li>
@@ -334,7 +421,7 @@ Isso é análogo a um <strong>ensemble</strong> (comitê) de múltiplos modelos,
 - <strong>Camadas convolucionais (com ressalvas):</strong> Embora exista variante &quot;Spatial Dropout&quot;, o dropout padrão não é eficaz em convoluções porque neurônios vizinhos são altamente correlacionados — eles compartilham a mesma região da imagem. Dropout espacial desliga canais inteiros ao invés de neurônios isolados.</div></details>
 </section>
 <section class="q" id="onia-q017">
-<h2>onia-q017 <span class="meta">Questão 48 · Eixo 3 · dissertation · 10 pts</span></h2>
+<h2>onia-q017 <span class="meta">Questão 48 · Eixo 6 · dissertation · 10 pts</span></h2>
 <div class="prompt">Um pesquisador deseja classificar imagens de raio-X torácico usando uma rede neural treinada no ImageNet. Ele decide congelar as camadas convolucionais da rede pré-treinada e treinar apenas as camadas densas finais para a nova tarefa.
 
 <strong>a)</strong> Qual é a principal vantagem de usar transfer learning neste cenário? (3 pts)
@@ -351,7 +438,7 @@ Isso é análogo a um <strong>ensemble</strong> (comitê) de múltiplos modelos,
 <strong>c)</strong> O risco principal do fine-tuning completo (descongelar todas as camadas) é o <strong>overfitting</strong> (sobreajuste). Com um dataset pequeno de raio-X, há poucas amostras para atualizar os milhões de parâmetros de todas as camadas da rede. Como as camadas convolucionais já foram treinadas em imagens de objetos cotidianos (ImageNet), os pesos das primeiras camadas são geralmente bons e genéricos. Descongelá-las com poucos dados pode fazer com que esses pesos sejam degradados, perdendo as representações úteis aprendidas anteriormente. O ideal para datasets pequenos é congelar as camadas convolucionais e treinar apenas as camadas densas finais.</div></details>
 </section>
 <section class="q" id="onia-q018">
-<h2>onia-q018 <span class="meta">Questão 60 · Eixo 3 · practical · 10 pts</span></h2>
+<h2>onia-q018 <span class="meta">Questão 60 · Eixo 5 · practical · 10 pts</span></h2>
 <div class="prompt">Um modelo de regressão apresenta os seguintes resultados:
 
 | Métrica | Treino | Teste |
@@ -409,7 +496,7 @@ Outras opções válidas: diminuir a complexidade do modelo, usar mais dados (da
 <details><summary>Resolução</summary><div class="solution">A alternativa C está correta porque o Max Pooling reduz a dimensionalidade espacial mantendo invariância a pequenas translações — se o objeto se mover ligeiramente na imagem, o valor máximo na região de pooling permanece o mesmo. O stride=2 na convolução também reduz dimensionalidade, mas não garante essa invariância. A alternativa A está incorreta porque a convolução com stride=2 também não tem parâmetros treináveis adicionais (os filtros convolucionais são os parâmetros). A alternativa B está incorreta porque Max Pooling não tem parâmetros aprendíveis. A alternativa D está incorreta porque pooling reduz, não aumenta, a resolução. A alternativa E está incorreta porque pooling não é essencial para lidar com tamanhos diferentes.</div></details>
 </section>
 <section class="q" id="onia-q021">
-<h2>onia-q021 <span class="meta">Questão 90 · Eixo 6 · dissertation · 10 pts</span></h2>
+<h2>onia-q021 <span class="meta">Questão 26 · Eixo 6 · dissertation · 10 pts</span></h2>
 <div class="prompt">Durante o treinamento de uma rede neural profunda com muitas camadas, os gradientes calculados no backpropagation tornam-se extremamente pequenos nas primeiras camadas, impedindo o aprendizado efetivo.
 
 <strong>a)</strong> Qual é o nome deste problema? Explique sua causa matemática (relação com a regra da cadeia no backpropagation). (3 pts)
@@ -417,9 +504,12 @@ Outras opções válidas: diminuir a complexidade do modelo, usar mais dados (da
 <strong>b)</strong> A arquitetura <strong>LSTM</strong> foi projetada para mitigar este problema em RNNs. Explique como as gates (forget gate, input gate, output gate) ajudam a preservar o fluxo de gradientes ao longo do tempo. (4 pts)
 
 <strong>c)</strong> A arquitetura <strong>ResNet</strong> mitiga o mesmo problema em redes feedforward. Explique o conceito de skip connections (conexões residuais) e por que elas facilitam o fluxo de gradientes. (3 pts)</div>
+<details><summary>Resolução</summary><div class="solution">A alternativa D é a que NÃO é eficaz, pois aumentar a taxa de aprendizado pode causar divergência do treinamento — os pesos podem oscilar excessivamente ou explodir, piorando o problema em vez de resolvê-lo. As demais alternativas são eficazes: (A) inicialização He mantém a variância das ativações adequada; (B) ReLU mantém gradiente constante para valores positivos; (C) batch normalization estabiliza as distribuições de ativação; (E) skip connections permitem que o gradiente flua diretamente para camadas anteriores, contornando o problema de vanishing gradient.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q022">
-<h2>onia-q022 <span class="meta">Questão 15 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q022 <span class="meta">Questão 15 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Em um projeto de classificação de imagens para diagnóstico médico, o time de ML treinou dois modelos: Modelo A (mais simples, com poucas camadas) e Modelo B (mais profundo, com muitas camadas). O Modelo A obteve 75% de acurácia no treinamento e 73% no teste. O Modelo B obteve 99% no treinamento e 71% no teste. Qual conceito de ML explica melhor o comportamento do Modelo B?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Underfitting, pois o modelo é simples demais para capturar os padrões dos dados.</li>
@@ -525,7 +615,7 @@ O teste deve ser feito nos dados originais e fiéis ao mundo real.</div></detail
 <details><summary>Resolução</summary><div class="solution">A alternativa C está correta porque a camada de pooling reduz a dimensionalidade espacial dos feature maps (por exemplo, de 224×224 para 112×112), diminuindo o número de parâmetros nas camadas subsequentes e controlando overfitting. Ao reduzir a resolução, o pooling também torna a representação mais robusta a pequenas translações na imagem. A alternativa A está incorreta porque pooling reduz, não aumenta, a dimensionalidade. A alternativa B descreve a função das camadas convolucionais, não do pooling. A alternativa D descreve batch normalization. A alternativa E descreve a operação de flatten, não pooling.</div></details>
 </section>
 <section class="q" id="onia-q028">
-<h2>onia-q028 <span class="meta">Questão 31 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q028 <span class="meta">Questão 31 · Eixo 6 · mc · 10 pts</span></h2>
 <div class="prompt">Em uma rede neural convolucional (CNN) para classificação de imagens médicas, o pesquisador observa que o modelo apresenta alta acurácia no treinamento (98%) mas acurácia baixa no teste (62%). Ele decide aplicar data augmentation com rotações aleatórias, flip horizontal e alterações de brilho. Qual das alternativas descreve CORRETAMENTE por que o data augmentation ajuda a reduzir esse problema?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> O data augmentation aumenta o tamanho físico do dataset, permitindo que a rede aprenda mais parâmetros.</li>
@@ -538,7 +628,7 @@ O teste deve ser feito nos dados originais e fiéis ao mundo real.</div></detail
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque o data augmentation introduz variações artificiais (rotações, flips, alterações de brilho) nos dados de treinamento, tornando o modelo mais robusto e impedindo que ele memorize exemplos específicos. Isso aumenta a variedade dos dados sem coletar novos exemplos reais, ajudando a reduzir overfitting. A alternativa A está incorreta porque data augmentation não aumenta o tamanho físico do dataset — as imagens originais permanecem as mesmas, apenas transformadas. A alternativa C está incorreta porque data augmentation não é regularização L2. A alternativa D descreve normalização (z-score). A alternativa E está incorreta porque pooling e augmentation são técnicas independentes.</div></details>
 </section>
 <section class="q" id="onia-q029">
-<h2>onia-q029 <span class="meta">Questão 62 · Eixo 3 · dissertation · 10 pts</span></h2>
+<h2>onia-q029 <span class="meta">Questão 62 · Eixo 5 · dissertation · 10 pts</span></h2>
 <div class="prompt">Considere um problema de clusterização de clientes de uma loja online com base em comportamento de compra. O dataset contém 10.000 clientes com 15 features numéricas e 3 features categóricas.
 
 <strong>a)</strong> Compare K-Means com DBSCAN para este problema. Em quais situações cada algoritmo seria mais adequado? Considere: forma dos clusters, presença de ruído, e necessidade de definir K previamente. (4 pts)
@@ -628,7 +718,7 @@ No stacking, em vez de usar regras simples como votação ou média, treina-se u
 <strong>Diferença principal em relação ao voting:</strong> No voting, a combinação é feita com uma regra fixa (maioria ou média). No stacking, o meta-modelo <strong>aprende</strong> a melhor forma de combinar as previsões, podendo descobrir padrões complexos (por exemplo, confiar mais no RF quando o SVM está incerto). Isso geralmente resulta em melhor desempenho, mas é mais complexo e custoso de treinar.</div></details>
 </section>
 <section class="q" id="onia-q032">
-<h2>onia-q032 <span class="meta">Questão 97 · Eixo 3 · dissertation · 10 pts</span></h2>
+<h2>onia-q032 <span class="meta">Questão 97 · Eixo 7 · dissertation · 10 pts</span></h2>
 <div class="prompt">Em uma GAN (Generative Adversarial Network), o discriminador pode se tornar muito forte em relação ao gerador.
 
 <strong>a)</strong> O que acontece quando o discriminador overfita durante o treinamento de uma GAN? (3 pts)
@@ -748,7 +838,7 @@ Modelos discriminativos focam <strong>exclusivamente</strong> em encontrar a fro
 Para um dataset pequeno de 1000 tweets, a opção mais adequada é a <strong>(ii) fine-tuning das últimas 4 camadas + classificador</strong>. A opção (i) pode ser insuficiente para adaptar o modelo ao domínio específico dos tweets em português. A opção (iii) pode causar overfitting com poucos dados, pois há muitos parâmetros para atualizar. O fine-tuning das últimas 4 camadas oferece um bom equilíbrio: adapta as representações mais específicas do BERT ao novo domínio sem expor o modelo ao risco excessivo de overfitting.</div></details>
 </section>
 <section class="q" id="onia-q036">
-<h2>onia-q036 <span class="meta">Questão 72 · Eixo 5 · dissertation · 10 pts</span></h2>
+<h2>onia-q036 <span class="meta">Questão 72 · Eixo 3 · dissertation · 10 pts</span></h2>
 <div class="prompt">Em um projeto de machine learning, o engenheiro de features precisa decidir entre usar feature selection e feature extraction para reduzir a dimensionalidade do dataset.
 
 <strong>a)</strong> Explique a diferença entre feature selection e feature extraction. Cite um exemplo de técnica para cada abordagem. (4 pts)
@@ -848,7 +938,7 @@ Limita a norma (magnitude) do vetor gradiente como um todo. Se a norma do gradie
 <strong>A mais comumente usada é a clipping por norma</strong>, porque preserva a <strong>direção</strong> do gradiente (apenas altera a magnitude). A clipping por valor pode distorcer a direção do gradiente, alterando indevidamente a direção de atualização dos pesos.</div></details>
 </section>
 <section class="q" id="onia-q040">
-<h2>onia-q040 <span class="meta">Questão 11 · Eixo 3 · dissertation · 10 pts</span></h2>
+<h2>onia-q040 <span class="meta">Questão 11 · Eixo 6 · dissertation · 10 pts</span></h2>
 <div class="prompt">Um pesquisador tem um dataset de apenas 200 imagens de tumores raros e deseja usar uma ResNet50 pré-treinada no ImageNet para classificar tumores benignos vs. malignos. Considere as duas abordagens principais de transfer learning: (i) feature extraction e (ii) fine-tuning. Explique:
 
 <strong>a)</strong> O que é congelado e o que é treinado na abordagem de feature extraction? (3 pts)
@@ -964,6 +1054,39 @@ Com fraudes representando apenas 0,1% dos dados, é necessário balancear as cla
 <li><strong>C)</strong> Os pesos da camada de saída são copiados para a camada de entrada.</li>
 <li><strong>D)</strong> Cada neurônio em uma camada convolucional tem pesos diferentes, mas todos são inicializados com o mesmo valor.</li>
 </ol>
+<p class="answer"><strong>Resposta:</strong> B</p>
+<details><summary>Resolução</summary><div class="solution"><strong>a) Weight Sharing em CNNs</strong>
+
+Weight sharing (compartilhamento de pesos) significa que o <strong>mesmo filtro (conjunto de pesos)</strong> é aplicado a todas as posições da imagem de entrada. Em vez de ter pesos diferentes para cada posição, o mesmo conjunto de pesos é &quot;compartilhado&quot; e usado repetidamente.
+
+<strong>Por que reduz drasticamente os parâmetros:</strong> Em uma camada fully connected, se a entrada tem N pixels e a saída tem M neurônios, são necessários N × M pesos (mais vieses). Em uma CNN, se o filtro é de tamanho F × F, são apenas F × F pesos (mais 1 viés), independentemente do tamanho da imagem. Por exemplo, para uma imagem 100×100, uma camada fully connected precisaria de 10.000 × M pesos, enquanto um filtro 3×3 da CNN precisa de apenas 9 pesos. Isso reduz massivamente o número de parâmetros e o risco de overfitting.
+
+---
+
+<strong>b) Cálculo do Tamanho da Saída</strong>
+
+Filtro: 3×3, Imagem: 8×8, stride = 1, padding = 0.
+
+Fórmula do tamanho da saída:
+<strong>Saída = (Entrada − Filtro + 2 × Padding) / Stride + 1</strong>
+
+Saída = (8 − 3 + 2 × 0) / 1 + 1 = 5/1 + 1 = <strong>6×6</strong>
+
+O tamanho da saída é <strong>6×6</strong>.
+
+<strong>Por que o mesmo filtro é usado em todas as posições:</strong> O mesmo filtro é usado em todas as posições porque queremos <strong>detectar o mesmo padrão</strong> (por exemplo, bordas verticais) independentemente de onde ele aparece na imagem. Isso se baseia na ideia de que um padrão relevante em um canto da imagem também é relevante em outro canto. O weight sharing permite que a rede aprenda filtros universais e garante invariância a translação.
+
+---
+
+<strong>c) Weight Sharing e Invariância a Translação</strong>
+
+A invariância a translação significa que a rede neural consegue reconhecer o mesmo padrão independentemente de onde ele aparece na imagem.
+
+O weight sharing contribui para isso porque o <strong>mesmo filtro é aplicado a todas as posições</strong> da imagem. Se há uma borda vertical no canto superior esquerdo ou no canto inferior direito, o mesmo filtro a detectará. Isso acontece porque os pesos do filtro são os mesmos em todas as posições — a rede não aprende &quot;borda no canto superior&quot; e &quot;borda no canto inferior&quot; como coisas diferentes; ela aprende &quot;borda vertical&quot; como um conceito geral.
+
+Matematicamente, a operação de convolução (usando o mesmo filtro) é uma operação de mesma resposta independentemente da translação da entrada. Se a imagem for deslocada, a saída também será deslocada da mesma forma, mas os valores serão os mesmos — isso garante que a detecção de padrões seja independente da posição.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q046">
 <h2>onia-q046 <span class="meta">Questão 09 · Eixo 5 · mc · 10 pts</span></h2>
@@ -1160,7 +1283,7 @@ O SARSA, por outro lado, usa a behavior policy (ε-greedy) como target policy, e
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque a ReLU mitiga o gradiente desaparecendo: para valores positivos, seu gradiente é constante e igual a 1, ao contrário da sigmoid cujo gradiente se aproxima de zero para valores extremos (saturação). Isso permite que gradientes fluam melhor durante a retropropagação. A alternativa A está incorreta porque ReLU produz valores ≥ 0, não entre 0 e 1. A alternativa C está incorreta porque ReLU pode ter gradiente zero para valores negativos (problema de &quot;dying ReLU&quot;). A alternativa D está incorreta porque a sigmoid é contínua, não descontínua. A alternativa E está incorreta porque interpretabilidade não é a principal vantagem da ReLU.</div></details>
 </section>
 <section class="q" id="onia-q054">
-<h2>onia-q054 <span class="meta">Questão 67 · Eixo 1 · practical · 10 pts</span></h2>
+<h2>onia-q054 <span class="meta">Questão 67 · Eixo 6 · practical · 10 pts</span></h2>
 <div class="prompt">Considere um perceptron com os seguintes pesos e viés:
 
 w₁ = 0.5, w₂ = −0.5, b = 0.1
@@ -1369,6 +1492,51 @@ O positional encoding padrão de seno/cosseno foi projetado para um comprimento 
 <li><strong>C)</strong> A taxa de aprendizado do agente</li>
 <li><strong>D)</strong> A taxa de exploração em relação à exploração</li>
 </ol>
+<p class="answer"><strong>Resposta:</strong> B</p>
+<details><summary>Resolução</summary><div class="solution"><strong>a) Fator de Desconto γ na Função de Valor</strong>
+
+O fator de desconto γ (gamma) representa a importância das <strong>recompensas futuras</strong> em relação às recompensas imediatas. Ele controla o &quot;horizonte de planejamento&quot; do agente.
+
+<strong>Valores diferentes de γ:</strong>
+
+- <strong>γ próximo de 0 (por exemplo, 0,1):</strong> O agente se importa principalmente com recompensas imediatas. Ele prefere recompensas agora do que no futuro. É &quot;myope&quot; (curto de visão).
+
+- <strong>γ próximo de 1 (por exemplo, 0,99):</strong> O agente se importa quase igualmente com recompensas imediatas e futuras. Ele &quot;olha para longe&quot; e considera consequências a longo prazo.
+
+<strong>Exemplo:</strong> Se γ = 0,1 e há uma recompensa de 10 em 2 passos, o valor descontado é 10 × 0,1² = 0,1 (quase nada). Se γ = 0,9, o valor descontado é 10 × 0,9² = 8,1 (ainda significativo).
+
+---
+
+<strong>b) Cálculo do Valor Descontado Acumulado</strong>
+
+Dados: γ = 0,9, sequência de 3 passos com recompensas na ordem s₃ → s₂ → s₁:
+- r₁ (s₃) = +1
+- r₂ (s₂) = +5
+- r₃ (s₁) = +10
+
+<strong>Fórmula do valor descontado acumulado:</strong>
+V = r₁ × γ⁰ + r₂ × γ¹ + r₃ × γ²
+
+Cálculo:
+- r₁ × γ⁰ = 1 × 0,9⁰ = 1 × 1 = 1
+- r₂ × γ¹ = 5 × 0,9¹ = 5 × 0,9 = 4,5
+- r₃ × γ² = 10 × 0,9² = 10 × 0,81 = 8,1
+
+<strong>V = 1 + 4,5 + 8,1 = 13,6</strong>
+
+O valor descontado acumulado é <strong>13,6</strong>.
+
+---
+
+<strong>c) Target Policy vs Behavior Policy no Q-Learning Off-Policy</strong>
+
+<strong>Target Policy (Política Alvo):</strong> É a política usada para calcular o valor-alvo na atualização dos Q-values. No Q-Learning, a target policy é <strong>greedy</strong> — sempre assume que no próximo passo será escolhida a ação com maior valor Q. É a política que o algoritmo está tentando aprender/optimalizar.
+
+<strong>Behavior Policy (Política de Comportamento):</strong> É a política usada pelo agente para realmente agir no ambiente e coletar dados. No Q-Learning, a behavior policy é <strong>ε-greedy</strong> — escolhe a melhor ação com probabilidade 1−ε e uma ação aleatória com probabilidade ε.
+
+<strong>Diferença fundamental:</strong> No Q-Learning, a target policy e a behavior policy são <strong>diferentes</strong> (por isso é off-policy). O agente age de forma exploratória (ε-greedy), mas aprende como se o futuro sempre fosse greedy. Isso permite que o agente aprenda a política ótima mesmo enquanto explora.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q060">
 <h2>onia-q060 <span class="meta">Questão 94 · Eixo 6 · dissertation · 10 pts</span></h2>
@@ -1481,7 +1649,7 @@ $MaxPool = max(0, 0, 1, 0) = 1$
 <details><summary>Resolução</summary><div class="solution">A alternativa A está correta porque o SARSA (on-policy) usa a mesma política para selecionar ações e para atualizar os valores Q — ele aprende com a ação que realmente foi tomada. O Q-Learning (off-policy) atualiza os valores Q considerando a melhor ação possível (greedy), independentemente da ação realmente executada. A alternativa B está incorreta porque SARSA não é necessariamente mais rápido. A alternativa C está incorreta porque ambos precisam de exploração. A alternativa D está incorreta porque Q-Learning converge para a solução ótima (é off-policy). A alternativa E está incorreta porque eles diferem fundamentalmente.</div></details>
 </section>
 <section class="q" id="onia-q064">
-<h2>onia-q064 <span class="meta">Questão 53 · Eixo 5 · mc · 10 pts</span></h2>
+<h2>onia-q064 <span class="meta">Questão 59 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">No algoritmo K-Means, qual das seguintes opções descreve corretamente o critério de convergência?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Quando todos os pontos de dados foram atribuídos a um cluster</li>
@@ -1489,6 +1657,10 @@ $MaxPool = max(0, 0, 1, 0) = 1$
 <li><strong>C)</strong> Quando o número de clusters é igual ao número de pontos de dados</li>
 <li><strong>D)</strong> Quando a soma dos quadrados internos atinge o valor máximo</li>
 </ol>
+<p class="answer"><strong>Resposta:</strong> B</p>
+<details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque o K-Means converge quando os centróides deixam de mudar significativamente entre iterações (ou a mudança é inferior a um limiar pré-definido). Nesse ponto, a atribuição dos pontos aos clusters não mais se altera. A alternativa A está incorreta porque o K-Means pode convergir para mínimos locais dependendo da inicialização. A alternativa C está incorreta porque atingir K clusters não é um critério de convergência. A alternativa D é absurda. A alternativa E está incorreta porque o K-Means minimiza a variância intra-cluster, mas a convergência é definida pela estabilidade dos centróides, não pelo valor mínimo global.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q065">
 <h2>onia-q065 <span class="meta">Questão 25 · Eixo 6 · mc · 10 pts</span></h2>
@@ -1504,7 +1676,7 @@ $MaxPool = max(0, 0, 1, 0) = 1$
 <details><summary>Resolução</summary><div class="solution">A alternativa C está correta porque a Batch Normalization normaliza as ativações de cada mini-batch (média 0 e variância 1), mitigando o Internal Covariate Shift — a mudança nas distribuições de ativação ao longo do treinamento. Seus dois principais benefícios são: (1) permite taxas de aprendizado maiores, acelerando a convergência, e (2) atua como uma forma de regularização. A alternativa A (dropout) atua sobre neurônios, não sobre distribuições. A alternativa B (data augmentation) aumenta dados. A alternativa D (early stopping) interrompe treinamento. A alternativa E (L1) promove sparsity nos pesos.</div></details>
 </section>
 <section class="q" id="onia-q066">
-<h2>onia-q066 <span class="meta">Questão 36 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q066 <span class="meta">Questão 36 · Eixo 6 · mc · 10 pts</span></h2>
 <div class="prompt">Autoencoders são utilizados para detecção de anomalias. Qual é o princípio fundamental que permite essa detecção?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Autoencoders classificam diretamente se uma entrada é normal ou anômala usando uma camada de saída binária.</li>
@@ -1606,7 +1778,7 @@ A diferença é que o agente <strong>age</strong> com exploração (ε-greedy), 
 <details><summary>Resolução</summary><div class="solution">A alternativa E está correta porque o IDF (Inverse Document Frequency) mede a importância de um termo considerando sua raridade no corpus. Termos que aparecem em poucos documentos recebem IDF alto, indicando que são mais informativos e discriminantes. A fórmula é IDF(t) = log(N / df(t)), onde N é o total de documentos e df(t) é o número de documentos que contêm o termo. A alternativa B está parcialmente correta, mas E é mais precisa e completa. A alternativa A descreve TF (term frequency). A alternativa C descreve similaridade semântica (cosine similarity). A alternativa D descreve normalização de documentos.</div></details>
 </section>
 <section class="q" id="onia-q071">
-<h2>onia-q071 <span class="meta">Questão 81 · Eixo 6 · dissertation · 10 pts</span></h2>
+<h2>onia-q071 <span class="meta">Questão 81 · Eixo 4 · dissertation · 10 pts</span></h2>
 <div class="prompt">Uma empresa deseja implantar um modelo de classificação de imagens como uma API. O modelo recebe imagens, processa e retorna previsões. O tráfego é altamente variável (picos ocasionais e longos períodos de inatividade).
 
 <strong>a)</strong> Explique o conceito de Function-as-a-Service (FaaS) e como se aplica a este cenário. (3 pts)
@@ -1639,7 +1811,7 @@ No serverless, paga-se apenas pelo tempo de execução das funções (milissegun
 A principal limitação é o <strong>tempo máximo de execução</strong> e o <strong>tamanho do pacote de deploy</strong>. Funções serverless têm limites de tempo de execução (por exemplo, 15 minutos no AWS Lambda) e limite de tamanho do pacote (que inclui o código e dependências). Modelos de deep learning são frequentemente <strong>grandes</strong> (pesos de several GB) e o tempo de inferência pode ser significativo quando o modelo precisa ser carregado do zero a cada chamada (cold start). Isso pode causar latência inaceitável para aplicações que precisam de resposta rápida.</div></details>
 </section>
 <section class="q" id="onia-q072">
-<h2>onia-q072 <span class="meta">Questão 13 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q072 <span class="meta">Questão 13 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Em um projeto de recomendação de filmes, um cientista de dados está avaliando diferentes abordagens de filtragem colaborativa. Ele percebe que muitos usuários avaliaram apenas alguns filmes, gerando uma matriz de usuários-filmes extremamente esparsa. Qual das afirmações descreve CORRETAMENTE o problema de &quot;sparsity&quot; em sistemas de recomendação e sua consequência?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Sparsity significa que o sistema recomenda apenas filmes populares, ignorando preferências individuais dos usuários.</li>
@@ -1665,7 +1837,7 @@ A principal limitação é o <strong>tempo máximo de execução</strong> e o <s
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque o Modelo B possui recall de 92%, detectando a maior proporção de fraudes verdadeiras. No contexto de detecção de fraude, o custo de uma fraude não detectada é alto, então maximizar o recall é a prioridade. O Modelo A tem recall de apenas 40%, perdendo 60% das fraudes. A alternativa A está incorreta porque o Modelo A perde muitas fraudes. A alternativa C está incorreta porque, neste caso específico, recall é mais importante que precisão. A alternativa D está incorreta porque precisão nem sempre é mais importante. A alternativa E menciona acurácia que não foi fornecida.</div></details>
 </section>
 <section class="q" id="onia-q074">
-<h2>onia-q074 <span class="meta">Questão 24 · Eixo 7 · practical · 10 pts</span></h2>
+<h2>onia-q074 <span class="meta">Questão 24 · Eixo 6 · practical · 10 pts</span></h2>
 <div class="prompt">Considere as seguintes frases para processamento por um BERT:
 
 - Frase 1: &quot;O gato sentou no tapete&quot;
@@ -1725,7 +1897,7 @@ Attention mask: <strong>1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1<
 (Ajustando: Frase 1 tem 8 tokens de palavras + [CLS] + [SEP] = 10. Frase 2 tem 8 tokens de palavras + [CLS] + [SEP] = 10. Como as frases são processadas juntas com um [SEP] entre elas: [CLS] + Frase1 + [SEP] + Frase2 + [SEP] = 1 + 8 + 1 + 8 + 1 = <strong>19 tokens</strong>.)</div></details>
 </section>
 <section class="q" id="onia-q075">
-<h2>onia-q075 <span class="meta">Questão 61 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q075 <span class="meta">Questão 61 · Eixo 6 · mc · 10 pts</span></h2>
 <div class="prompt">No contexto de transfer learning, qual é a diferença fundamental entre <strong>fine-tuning</strong> e <strong>feature extraction</strong>?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Fine-tuning retoma todos os pesos da rede; feature extraction retoma apenas os pesos da última camada</li>
@@ -1737,7 +1909,7 @@ Attention mask: <strong>1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1<
 <details><summary>Resolução</summary><div class="solution">A alternativa D está correta porque no fine-tuning, parte ou todas as camadas pré-treinadas são retreinadas com os novos dados, permitindo que o modelo se adapte ao novo domínio. No feature extraction, a rede pré-treinada é usada como extrator de características fixas — apenas as camadas finais (classificador) são treinadas. A alternativa A está incorreta porque fine-tuning não retoma todos os pesos necessariamente. A alternativa B inverte os conceitos. A alternativa C está incorreta porque feature extraction usa todas as camadas, não apenas a primeira.</div></details>
 </section>
 <section class="q" id="onia-q076">
-<h2>onia-q076 <span class="meta">Questão 06 · Eixo 5 · mc · 10 pts</span></h2>
+<h2>onia-q076 <span class="meta">Questão 06 · Eixo 6 · mc · 10 pts</span></h2>
 <div class="prompt">Em Processamento de Linguagem Natural, existem diferentes formas de representar palavras como vetores. Qual das alternativas descreve CORRETAMENTE a diferença entre Bag of Words (BoW) e Word2Vec?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> BoW gera vetores densos que capturam relações semânticas, enquanto Word2Vec gera vetores esparsos baseados em contagem.</li>
@@ -1807,7 +1979,7 @@ O <strong>Positional Encoding</strong> adiciona informação sobre a <strong>pos
 <strong>c)</strong> A principal desvantagem computacional de K-NN quando o dataset é muito grande é que, para classificar <strong>cada novo ponto</strong>, é necessário calcular a distância entre esse ponto e <strong>todos os N pontos</strong> do dataset de treino. Isso tem custo <strong>O(N × d)</strong> por predição, onde N é o número de pontos e d é o número de features. Com datasets muito grandes (milhões de pontos), a fase de teste se torna extremamente lenta. Além disso, é necessário armazenar todo o dataset em memória.</div></details>
 </section>
 <section class="q" id="onia-q079">
-<h2>onia-q079 <span class="meta">Questão 38 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q079 <span class="meta">Questão 38 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Em sistemas de recomendação, o &quot;cold start&quot; é um desafio conhecido. Qual situação descreve CORRETAMENTE o problema de cold start?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> O sistema de recomendação demora muito para carregar quando há muitos usuários.</li>
@@ -1908,7 +2080,7 @@ Exemplo: a palavra &quot;banco&quot; tem significados diferentes em &quot;banco 
 <strong>Como o BERT resolve:</strong> O BERT (Bidirectional Encoder Representations from Transformers) gera <strong>embeddings contextuais</strong> — o vetor de cada palavra é calculado com base em toda a frase em que ela aparece. Isso significa que &quot;banco&quot; terá um vetor diferente em &quot;banco da escola&quot; do que em &quot;banco do Brasil&quot;. O BERT usa mecanismos de atenção (attention) para considerar tanto o contexto à esquerda quanto à direita de cada palavra, produzindo representações mais ricas e precisas.</div></details>
 </section>
 <section class="q" id="onia-q083">
-<h2>onia-q083 <span class="meta">Questão 79 · Eixo 3 · dissertation · 10 pts</span></h2>
+<h2>onia-q083 <span class="meta">Questão 79 · Eixo 7 · dissertation · 10 pts</span></h2>
 <div class="prompt">Uma empresa de entretenimento deseja gerar rostos fotorealistas usando uma GAN (Generative Adversarial Network). Durante o treinamento, o gerador começa a produzir sempre o mesmo rosto, independentemente do ruído de entrada.
 
 <strong>a)</strong> Qual é o nome fenômeno descrito acima? Explique sua causa. (3 pts)
@@ -1950,7 +2122,7 @@ Em vez de o discriminador avaliar cada imagem individualmente, ele avalia um <st
 Em vez de treinar o gerador apenas com base na saída do discriminador (real/falso), o gerador é treinado para que as <strong>características internas</strong> (features) das imagens que ele gera sejam similares às características das imagens reais, conforme extraídas pelo discriminador. Isso incentiva o gerador a aprender representações diversas e não apenas uma saída que passe no teste binário.</div></details>
 </section>
 <section class="q" id="onia-q084">
-<h2>onia-q084 <span class="meta">Questão 98 · Eixo 5 · mc · 10 pts</span></h2>
+<h2>onia-q084 <span class="meta">Questão 98 · Eixo 6 · mc · 10 pts</span></h2>
 <div class="prompt">Em um problema de processamento de linguagem natural (NLP) onde se deseja classificar e-mails como spam ou não spam, qual técnica de representação de texto preserva melhor a informação semântica das palavras?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Bag of Words (Bolsa de Palavras)</li>
@@ -1962,7 +2134,7 @@ Em vez de treinar o gerador apenas com base na saída do discriminador (real/fal
 <details><summary>Resolução</summary><div class="solution">A alternativa C está correta porque os word embeddings (como Word2Vec) preservam a informação semântica das palavras, representando palavras com significados similares vetores próximos no espaço vetorial. Diferente de BoW e TF-IDF, que são baseados em contagem e perdem informação semântica, word embeddings capturam relações semânticas e contextuais. A alternativa A (BoW) perde semântica e ordem. A alternativa B (TF-IDF) pondera por frequência mas não captura semântica. A alternativa D (one-hot) gera vetores esparsos sem semântica. A alternativa E (N-Grams) captura ordem local mas não semântica profunda.</div></details>
 </section>
 <section class="q" id="onia-q085">
-<h2>onia-q085 <span class="meta">Questão 14 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q085 <span class="meta">Questão 14 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Em um sistema de detecção de intrusão em rede, o cientista de dados observa que apenas 2% dos tráfegos registrados sãomaliciosos. Ele considera usar um autoencoder para detecção de anomalias. Qual é o princípio fundamental que permite ao autoencoder detectar tráfego malicioso?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> O autoencoder classifica diretamente se o tráfego é normal ou malicioso usando uma camada de saída binária.</li>
@@ -1975,7 +2147,7 @@ Em vez de treinar o gerador apenas com base na saída do discriminador (real/fal
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque o autoencoder para detecção de anomalias é treinado apenas com dados normais, aprendendo a comprimi-los e reconstruí-los com baixa perda. Quando recebe tráfego malicioso (anômalo), que difere estatisticamente do tráfego normal, a reconstrução é ruim e a perda de reconstrução é alta, permitindo identificar a anomalia. A alternativa A está incorreta porque autoencoders não classificam diretamente. A alternativa C está incorreta — autoencoders não usam clustering. A alternativa D está incorreta — autoencoders não geram dados sintéticos para substituir anomalias. A alternativa E descreve PCA, não detecção de anomalias.</div></details>
 </section>
 <section class="q" id="onia-q086">
-<h2>onia-q086 <span class="meta">Questão 50 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q086 <span class="meta">Questão 50 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Em um Random Forest com 100 árvores, cada árvore é treinada com uma amostra diferente do conjunto de dados. Qual técnica está sendo utilizada e qual seu principal efeito?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Boosting; cada árvore corrige os erros da anterior.</li>
@@ -2014,7 +2186,7 @@ Em vez de treinar o gerador apenas com base na saída do discriminador (real/fal
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque a divisão por √dₖ (scaling) evita que os scores de produto escalar se tornem muito grandes quando a dimensão das chaves (dₖ) é alta. Valores grandes causam gradientes muito pequenos após o softmax (saturação), impedindo o aprendizado. O fator de escala mantém os valores numa faixa adequada para o softmax. A alternativa A está incorreta — o softmax já garante que os pesos somem 1. A alternativa C descreve normalização. A alternativa D está incorreta — scaling não reduz dimensionalidade. A alternativa E está incorreta — scaling é necessário em qualquer atenção baseada em produto escalar.</div></details>
 </section>
 <section class="q" id="onia-q089">
-<h2>onia-q089 <span class="meta">Questão 80 · Eixo 5 · dissertation · 10 pts</span></h2>
+<h2>onia-q089 <span class="meta">Questão 80 · Eixo 7 · dissertation · 10 pts</span></h2>
 <div class="prompt">Um time de NLP precisa avaliar um chatbot de atendimento ao cliente que responde perguntas frequentes. O chatbot já está em produção e recebe 10.000 interações por dia.
 
 <strong>a)</strong> Proponha 4 métricas quantitativas adequadas para avaliar a qualidade do chatbot, explicando brevemente o que cada uma mede. (4 pts)
@@ -2045,9 +2217,49 @@ Em vez de treinar o gerador apenas com base na saída do discriminador (real/fal
 <li><strong>C)</strong> O trade-off pode ser eliminado completamente com taxa de aprendizado suficientemente alta.</li>
 <li><strong>D)</strong> O tradeoff só existe em ambientes com recompensas deterministicas.</li>
 </ol>
+<p class="answer"><strong>Resposta:</strong> B</p>
+<details><summary>Resolução</summary><div class="solution"><strong>a) Exploração vs Exploração</strong>
+
+<strong>Exploração (Exploration):</strong> É quando o agente tenta <strong>ações diferentes</strong> para descobrir quais geram maiores recompensas. O agente &quot;explora&quot; o ambiente para aprender mais sobre ele.
+
+<strong>Exploração (Exploitation):</strong> É quando o agente usa o que <strong>já sabe</strong> para escolher a ação que ele acredita ser a melhor (com maior recompensa esperada). O agente &quot;explora&quot; seu conhecimento atual.
+
+<strong>Por que é importante equilibrar:</strong> Se o agente apenas explora (100% exploração), ele nunca usa o que aprende e desperdiça tempo tentando ações aleatórias. Se apenas explora (100% explotação), ele pode ficar preso em uma subótima, nunca descobrindo que existem melhores opções. O equilíbrio permite que o agente aprenda eficientemente e encontre a política ótima.
+
+---
+
+<strong>b) Estratégia ε-greedy</strong>
+
+A estratégia ε-greedy funciona da seguinte forma em cada passo de decisão:
+- Com probabilidade <strong>1 − ε</strong>: escolhe a melhor ação conhecida (exploitação).
+- Com probabilidade <strong>ε</strong>: escolhe uma ação aleatoriamente (exploração).
+
+<strong>Controle do trade-off:</strong>
+- <strong>ε grande (próximo de 1):</strong> Mais exploração. O agente tenta muitas ações diferentes, aprendendo mais sobre o ambiente, mas pode não usar bem o que já sabe.
+- <strong>ε pequeno (próximo de 0):</strong> Mais explotação. O agente usa quase sempre a melhor ação conhecida, mas pode perder oportunidades de descobrir melhores estratégias.
+- <strong>ε = 0:</strong> Nenhuma exploração (puramente greedy).
+- <strong>ε = 1:</strong> Nenhuma explotação (puramente aleatório).
+
+---
+
+<strong>c) ε-greedy vs Sampling Softmax</strong>
+
+<strong>ε-greedy:</strong>
+- Escolhe a melhor ação com probabilidade 1−ε.
+- Escolhe qualquer ação aleatoriamente com probabilidade ε (todas as ações não-greedy têm a mesma probabilidade).
+- <strong>Mais adequada quando:</strong> Todas as ações não-ótimas são igualmente ruins, ou quando se quer uma exploração simples e uniforme. É mais fácil de implementar e理解.
+
+<strong>Sampling Softmax:</strong>
+- Converte os Q-values em probabilidades usando a função softmax: P(a) = e^(Q(a)/τ) / Σ e^(Q(a&#x27;)/τ), onde τ é a temperatura.
+- Ações com maiores Q-values têm maior probabilidade de serem escolhidas, mas ações com menores Q-values ainda têm alguma chance.
+- <strong>Mais adequada quando:</strong> As ações têm valores Q muito diferentes, e queremos que ações com Q-values razoáveis ainda sejam consideradas (não apenas a melhor). Útil quando a diferença entre ações é importante e se quer uma exploração mais &quot;informada&quot;.
+
+<strong>Resumo:</strong> ε-greedy é mais simples e adequada para exploração uniforme. Softmax é mais sofisticada e adequada quando se quer ponderar a exploração pela qualidade relativa das ações.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q092">
-<h2>onia-q092 <span class="meta">Questão 96 · Eixo 6 · dissertation · 10 pts</span></h2>
+<h2>onia-q092 <span class="meta">Questão 73 · Eixo 6 · dissertation · 10 pts</span></h2>
 <div class="prompt">Um cientista de dados está regularizando uma rede neural que está apresentando overfitting no conjunto de treinamento.
 
 <strong>a)</strong> Explique a diferença entre regularização <strong>L1</strong> (Lasso) e <strong>L2</strong> (Ridge) em termos de como cada uma penaliza os pesos da rede. Qual das duas promove esparsidade (muitos pesos zerados)? (3 pts)
@@ -2057,6 +2269,36 @@ Em vez de treinar o gerador apenas com base na saída do discriminador (real/fal
 <strong>c)</strong> Outra técnica é o <strong>early stopping</strong>. Explique como ela funciona e qual é o critério para decidir quando parar o treinamento. (2 pts)
 
 <strong>d)</strong> Se o dataset é muito pequeno (menos de 1000 amostras), qual das técnicas acima (L1, L2, dropout, early stopping) combinaria melhor com <strong>data augmentation</strong>? Justifique. (2 pts)</div>
+<details><summary>Resolução</summary><div class="solution"><strong>a)</strong> Overfitting em datasets pequenos:
+
+<strong>Overfitting</strong> ocorre quando o modelo &quot;decora&quot; os dados de treinamento em vez de aprender padrões gerais. Com datasets pequenos (como 200 imagens), o modelo tem poucos exemplos para aprender e pode memorizar detalhes irrelevantes (ruído) dos dados.
+
+<strong>Por que redes neurais profundas são especialmente vulneráveis:</strong>
+Redes neurais profundas possuem milhões de parâmetros. Quando o dataset é pequeno, há muitos parâmetros para poucos dados. Isso permite que a rede se ajuste perfeitamente aos dados de treino (acurácia de 100% no treino) mas falhe em dados novos (acurácia baixa no teste). Quanto mais profunda a rede, maior a capacidade de memorização e maior o risco de overfitting.
+
+---
+
+<strong>b)</strong> 3 técnicas de regularização:
+
+<strong>1. Regularização aplicada aos dados — Data Augmentation:</strong>
+Aumenta artificialmente o tamanho do dataset aplicando transformações (rotação, flip, recorte) nas imagens existentes. Isso apresenta variações diferentes ao modelo durante cada época de treino, reduzindo a memorização.
+
+<strong>2. Regularização aplicada à arquitetura — Dropout:</strong>
+Durante o treinamento, &quot;desliga&quot; aleatoriamente um percentual dos neurônios (por exemplo, 50%). Isso impede que a rede dependa excessivamente de poucos neurônios e força ela a aprender representações mais robustas e redundantes.
+
+<strong>3. Regularização aplicada ao treinamento — Early Stopping:</strong>
+Monitora a perda (loss) no conjunto de validação durante o treino. Quando a perda no validação para de diminuir (ou começa a aumentar), interrompe o treinamento. Isso evita que o modelo continue treinando e comece a decorar os dados.
+
+---
+
+<strong>c)</strong> Early stopping:
+
+<strong>Early stopping</strong> é uma técnica que interrompe o treinamento da rede neural no momento em que a performance no conjunto de validação para de melhorar. Ela se relaciona com o trade-off entre underfitting e overfitting porque:
+- <strong>Treino muito curto → Underfitting:</strong> O modelo não aprendeu o suficiente.
+- <strong>Treino muito longo → Overfitting:</strong> O modelo começa a decorar os dados.
+- O early stopping encontra o &quot;ponto ideal&quot; entre esses dois extremos, parando o treino no momento de melhor generalização.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q093">
 <h2>onia-q093 <span class="meta">Questão 47 · Eixo 5 · mc · 10 pts</span></h2>
@@ -2123,6 +2365,66 @@ O Adam aplica uma correção que divide m_t e v_t por (1 − β^t), onde t é o 
 <li><strong>C)</strong> A profundidade máxima que a árvore pode atingir</li>
 <li><strong>D)</strong> O número de exemplos/classificação corretos naquele nó</li>
 </ol>
+<p class="answer"><strong>Resposta:</strong> B</p>
+<details><summary>Resolução</summary><div class="solution"><strong>a) Entropia em Árvores de Decisão</strong>
+
+A entropia mede o <strong> grau de impureza </strong> ou <strong>incerteza</strong> de um nó em uma árvore de decisão. Se um nó contém exemplos de apenas uma classe, a entropia é 0 (puro). Se contém exemplos de todas as classes igualmente misturados, a entropia é máxima.
+
+<strong>Fórmula:</strong> Para um nó com p exemplos da classe positiva e n exemplos da classe negativa (total = p + n):
+
+<strong>H = − (p/(p+n)) × log₂(p/(p+n)) − (n/(p+n)) × log₂(n/(p+n))</strong>
+
+onde:
+- p/(p+n) = proporção de exemplos positivos
+- n/(p+n) = proporção de exemplos negativos
+- log₂ = logaritmo na base 2
+
+---
+
+<strong>b) Cálculo da Entropia</strong>
+
+Nó com 10 exemplos: 7 da classe A e 3 da classe B.
+
+Proporções:
+- p(A) = 7/10 = 0,7
+- p(B) = 3/10 = 0,3
+
+Fórmula da entropia:
+<strong>H = − [0,7 × log₂(0,7) + 0,3 × log₂(0,3)]</strong>
+
+Calculando:
+- log₂(0,7) = ln(0,7)/ln(2) = −0,3567/0,6931 ≈ −0,5146
+- log₂(0,3) = ln(0,3)/ln(2) = −1,2040/0,6931 ≈ −1,7370
+
+H = − [0,7 × (−0,5146) + 0,3 × (−1,7370)]
+H = − [−0,3602 + (−0,5211)]
+H = − [−0,8813]
+<strong>H ≈ 0,881</strong>
+
+A entropia é aproximadamente <strong>0,881</strong> (próxima do valor máximo de 1,0, indicando impureza considerável).
+
+---
+
+<strong>c) Entropia (ID3/C4.5) vs Impureza de Gini (CART)</strong>
+
+<strong>Entropia (usada no ID3 e C4.5):</strong>
+- Mede a impureza usando logaritmo na base 2.
+- Fórmula: H = −Σ pᵢ × log₂(pᵢ)
+- Mais custosa computacionalmente por causa do logaritmo.
+- Tende a produzir árvores mais balanceadas.
+
+<strong>Impureza de Gini (usada no CART):</strong>
+- Mede a probabilidade declassificar um elemento aleatório se ele for rotulado aleatoriamente.
+- Fórmula: Gini = 1 − Σ pᵢ²
+- Mais simples e rápida de calcular (não precisa de logaritmo).
+- Tende a isolar classes minoritárias em galhos específicos.
+
+<strong>Quando prefere-se cada uma:</strong>
+- Gini é preferida quando se deseja <strong>velocidade</strong> de treinamento (é computacionalmente mais barata).
+- Entropia é preferida quando se deseja <strong>árvores mais equilibradas</strong> e quando a interpretabilidade das probabilidades é importante.
+- Na prática, os resultados são muito semelhantes na maioria dos casos. A diferença raramente é significativa.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q096">
 <h2>onia-q096 <span class="meta">Questão 51 · Eixo 6 · dissertation · 10 pts</span></h2>
@@ -2174,7 +2476,7 @@ Esses mecanismos combinados fazem com que o Adam seja mais robusto à escolha in
 <details><summary>Resolução</summary><div class="solution">A alternativa B está correta porque o modelo classifica corretamente todos os exemplos de treinamento mas falha em 40% dos casos de teste, indicando overfitting — o modelo memorizou os dados de treinamento e não generaliza. Para a SVM com kernel RBF, diminuir o parâmetro C aumenta a margem de separação, promovendo maior generalização e reduzindo overfitting. Outra alternativa seria usar um kernel mais simples. A alternativa A descreve underfitting (oposto). A alternativa C está incorreta — dados desbalanceados não são o problema principal aqui. A alternativa D está incorreta — remover features numéricas não resolve overfitting. A alternativa E está incorreta — adicionar dados de teste ao treinamento causaria data leakage.</div></details>
 </section>
 <section class="q" id="onia-q098">
-<h2>onia-q098 <span class="meta">Questão 93 · Eixo 6 · dissertation · 10 pts</span></h2>
+<h2>onia-q098 <span class="meta">Questão 25 · Eixo 6 · dissertation · 10 pts</span></h2>
 <div class="prompt">Durante o treinamento de uma rede neural profunda, o pesquisador observa que os valores de ativação nas camadas intermediárias mudam drasticamente a cada atualização de peso, tornando o treinamento instável e lento.
 
 <strong>a)</strong> Qual técnica foi desenvolvida para resolver este problema? Explique seu mecanismo de ação (normalização de ativações + parâmetros aprendíveis). (3 pts)
@@ -2184,9 +2486,12 @@ Esses mecanismos combinados fazem com que o Adam seja mais robusto à escolha in
 <strong>c)</strong> Durante a inferência (predição com novos dados), a Batch Normalization usa a média e variância acumuladas do treinamento em vez das do batch atual. Explique por que isso é necessário e como essas estatísticas são armazenadas. (2 pts)
 
 <strong>d)</strong> Cite uma limitação da Batch Normalization quando o batch size é muito pequeno e explique uma alternativa que resolve esse problema. (2 pts)</div>
+<details><summary>Resolução</summary><div class="solution">A alternativa C está correta porque a Batch Normalization normaliza as ativações de cada mini-batch (média 0 e variância 1), mitigando o Internal Covariate Shift — a mudança nas distribuições de ativação ao longo do treinamento. Seus dois principais benefícios são: (1) permite taxas de aprendizado maiores, acelerando a convergência, e (2) atua como uma forma de regularização. A alternativa A (dropout) atua sobre neurônios, não sobre distribuições. A alternativa B (data augmentation) aumenta dados. A alternativa D (early stopping) interrompe treinamento. A alternativa E (L1) promove sparsity nos pesos.
+
+---</div></details>
 </section>
 <section class="q" id="onia-q099">
-<h2>onia-q099 <span class="meta">Questão 18 · Eixo 7 · dissertation · 10 pts</span></h2>
+<h2>onia-q099 <span class="meta">Questão 18 · Eixo 6 · dissertation · 10 pts</span></h2>
 <div class="prompt">O BERT (Bidirectional Encoder Representations from Transformers) é amplamente usado para tarefas de NLP. Considere as seguintes afirmações sobre o token [CLS] no BERT:
 
 <strong>a)</strong> Qual é a função principal do token [CLS] no BERT? (3 pts)
@@ -2217,7 +2522,7 @@ Ou seja, tarefas onde a resposta é uma única classe para <strong>toda a frase<
 <strong>d)</strong> <strong>Não</strong>, em tarefas de NER (Named Entity Recognition), o token [CLS] <strong>não</strong> é utilizado para a classificação de cada token. Na NER, a classificação é feita <strong>token por token</strong> — cada token da sequência recebe uma etiqueta ( Pessoa, Local, Organização, O). Para isso, são utilizados os <strong>hidden states de cada token individualmente</strong>, não o hidden state do [CLS]. O [CLS] é útil apenas para tarefas que exigem uma classificação para a sequência inteira, não para tarefas de classificação token-level.</div></details>
 </section>
 <section class="q" id="onia-q100">
-<h2>onia-q100 <span class="meta">Questão 01 · Eixo 3 · mc · 10 pts</span></h2>
+<h2>onia-q100 <span class="meta">Questão 01 · Eixo 5 · mc · 10 pts</span></h2>
 <div class="prompt">Um pesquisador treina um modelo de classificação para prever se um paciente terá complicações após uma cirurgia. Ele inclui como feature o &quot;resultado da biópsia pós-operatória&quot;, que só fica disponível dias após a cirurgia. O modelo obtém acurácia de 98% no conjunto de teste. Qual problema está presente nos dados?</div>
 <ol class="choices" type="A">
 <li><strong>A)</strong> Underfitting, pois o modelo é simples demais para capturar os padrões dos dados.</li>

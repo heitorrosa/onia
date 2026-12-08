@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Validate questions.jsonl (stdlib only). Exit 0 when every record is valid."""
+"""Validate a questions JSONL file (stdlib only). Exit 0 when every record is valid.
+
+Usage: python validate.py [path]   (default: questions.jsonl next to this script)
+"""
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-JSONL = HERE / "questions.jsonl"
+DEFAULT = HERE / "questions.jsonl"
 
 TYPES = {"mc", "code_reading", "practical", "dissertation"}
 REQUIRED = ["id", "eixo", "phase", "type", "prompt_md", "assets", "choices", "answer",
@@ -15,7 +19,15 @@ REQUIRED = ["id", "eixo", "phase", "type", "prompt_md", "assets", "choices", "an
 ID_RE = re.compile(r"^onia-q\d{3}$")
 
 
-def check(rec, lineno, seen):
+def normalize(text):
+    """Accent/case/punctuation-insensitive form used for duplicate detection."""
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[^a-z0-9]+", " ", text.lower())
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def check(rec, lineno, seen, prompts):
     errors = []
 
     def err(msg):
@@ -47,6 +59,12 @@ def check(rec, lineno, seen):
     prompt = rec["prompt_md"]
     if not isinstance(prompt, str) or not prompt.strip():
         err("prompt_md must be a non-empty string")
+    else:
+        key = normalize(prompt)
+        if key in prompts:
+            err("duplicate prompt (normalized) of %s" % prompts[key])
+        else:
+            prompts[key] = rid
 
     if not isinstance(rec["assets"], list) or any(not isinstance(a, str) for a in rec["assets"]):
         err("assets must be a list of strings")
@@ -91,14 +109,16 @@ def check(rec, lineno, seen):
     return errors
 
 
-def main():
-    if not JSONL.exists():
-        print("FAIL: %s not found" % JSONL)
+def main(argv):
+    path = Path(argv[1]) if len(argv) > 1 else DEFAULT
+    if not path.exists():
+        print("FAIL: %s not found" % path)
         return 1
     records = []
     errors = []
     seen = {}
-    with JSONL.open(encoding="utf-8") as fh:
+    prompts = {}
+    with path.open(encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             if not line.strip():
                 continue
@@ -110,7 +130,7 @@ def main():
             if not isinstance(rec, dict):
                 errors.append("line %d: record must be an object" % lineno)
                 continue
-            errors.extend(check(rec, lineno, seen))
+            errors.extend(check(rec, lineno, seen, prompts))
             records.append(rec)
 
     if errors:
@@ -121,11 +141,19 @@ def main():
 
     by_type = Counter(r["type"] for r in records)
     by_eixo = Counter(r["eixo"] for r in records)
-    print("OK: %d records valid" % len(records))
+    by_phase = Counter(str(r["phase"]) for r in records)
+    mc_no_answer = [r["id"] for r in records if r["type"] == "mc" and r["answer"] is None]
+    no_solution = [r["id"] for r in records if r["solution_md"] is None]
+    print("OK: %d records valid (%s)" % (len(records), path.name))
     print("per type: " + ", ".join("%s=%d" % (t, by_type.get(t, 0)) for t in sorted(TYPES)))
     print("per eixo: " + ", ".join("eixo%d=%d" % (e, by_eixo.get(e, 0)) for e in range(1, 9)))
+    print("per phase: " + ", ".join("%s=%d" % (p, n) for p, n in sorted(by_phase.items())))
+    if mc_no_answer:
+        print("WARN: %d mc without answer (needs-human): %s" % (len(mc_no_answer), ", ".join(mc_no_answer)))
+    if no_solution:
+        print("WARN: %d without solution_md: %s" % (len(no_solution), ", ".join(no_solution)))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

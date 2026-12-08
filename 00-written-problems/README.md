@@ -9,9 +9,10 @@ A durable, drillable bank of ONIA written questions, migrated from the loose
 | Path | Role |
 |------|------|
 | `questions.jsonl` | The bank: one JSON object per line, UTF-8, LF endings. |
-| `validate.py` | Stdlib schema + consistency check. Exit 0 means valid. |
+| `validate.py` | Stdlib schema + consistency check (accepts an optional path). Exit 0 means valid. |
 | `build.py` | Renders `questions.jsonl` into `exam.md` and `exam.html`. |
 | `exam.md`, `exam.html` | **Generated** - do not edit; run `build.py`. |
+| `pending/questions.new.jsonl` | 20 generated ONIA-format items awaiting human review; not part of the bank. |
 | `source/` | Original raw material (old `question-bank/`): `questions.json`, `exam.md`, `exam.html`, `build.js`, `template.html`, `data/` PDFs and OCR text. Read-only reference. |
 
 ## Record schema
@@ -66,6 +67,7 @@ lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
 
 ```sh
 python 00-written-problems/validate.py   # exit 0 + per-type/per-eixo counts
+python 00-written-problems/validate.py 00-written-problems/pending/questions.new.jsonl
 python 00-written-problems/build.py      # writes exam.md and exam.html
 ```
 
