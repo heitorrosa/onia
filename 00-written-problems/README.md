@@ -13,7 +13,6 @@ A durable, drillable bank of ONIA written questions, migrated from the loose
 | `build.py` | Renders `questions.jsonl` into `exam.md`. |
 | `exam.md` | **Generated** - do not edit; run `build.py`. |
 | `site/` | Dynamic viewer (`index.html`, `app.js`, `style.css`); reads the JSONL at runtime, no build step. |
-| `pending/questions.new.jsonl` | 20 generated ONIA-format items awaiting human review; not part of the bank. |
 
 ## Record schema
 
@@ -67,7 +66,6 @@ lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
 
 ```sh
 python 00-written-problems/validate.py   # exit 0 + per-type/per-eixo counts
-python 00-written-problems/validate.py 00-written-problems/pending/questions.new.jsonl
 python 00-written-problems/build.py      # writes exam.md
 ```
 
@@ -80,10 +78,8 @@ working directory.
 vanilla JS and no external assets. At load time it `fetch`es
 `../questions.jsonl` and renders the bank with filters (eixo, type, difficulty,
 phase, free-text search), an item detail with a reveal button, and a quiz mode
-whose progress is kept in `localStorage`. If `questions.jsonl` cannot be
-fetched it falls back to `../pending/questions.new.jsonl` and shows a banner
-with the loaded file. The JSONL stays the single source of truth; nothing is
-copied into `site/`.
+whose progress is kept in `localStorage`. A banner shows the loaded file. The
+JSONL stays the single source of truth; nothing is copied into `site/`.
 
 Browsers block `fetch` of local files over `file://`, so serve the folder:
 

@@ -1,7 +1,7 @@
 'use strict';
 
 /* ONIA written-problems viewer.
-   Loads questions.jsonl at runtime (fallback: pending/questions.new.jsonl).
+   Loads questions.jsonl at runtime.
    The pure helpers are exported under Node so the data path can be checked
    without a browser; all DOM work is guarded by `typeof document`. */
 
@@ -517,11 +517,11 @@ function startApp() {
     banner.hidden = false;
     var name = state.source.replace(/^\.\.\//, '');
     banner.textContent = 'Fonte carregada: ' + name + ' · ' + state.records.length + ' questões';
-    banner.classList.toggle('warn', state.source.indexOf('questions.jsonl') === -1 || state.source.indexOf('pending') !== -1);
+    banner.classList.toggle('warn', state.source.indexOf('questions.jsonl') === -1);
   }
 
   function loadData() {
-    var sources = ['../questions.jsonl', '../pending/questions.new.jsonl'];
+    var sources = ['../questions.jsonl'];
     return sources.reduce(function (chain, src) {
       return chain.catch(function () {
         return fetch(src, { cache: 'no-store' }).then(function (res) {
@@ -539,7 +539,7 @@ function startApp() {
       return state.records;
     }, function (err) {
       $('load-error').hidden = false;
-      $('load-error').textContent = 'Não foi possível carregar questions.jsonl nem pending/questions.new.jsonl (' + err.message + ').';
+      $('load-error').textContent = 'Não foi possível carregar questions.jsonl (' + err.message + ').';
       throw err;
     });
   }
