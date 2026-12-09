@@ -5,62 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ONIA · Banco de Questões</title>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="vendor/tailwind.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header class="top">
-  <h1>ONIA · Banco de Questões</h1>
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-view="browse" role="tab">Banco</button>
-    <button class="tab" data-view="quiz" role="tab">Quiz</button>
-  </nav>
-  <p id="source-banner" class="banner" hidden></p>
-  <p id="load-error" class="banner error" hidden></p>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+<header class="top sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+    <h1 class="mr-auto text-lg font-semibold tracking-tight text-slate-900">ONIA · Banco de Questões</h1>
+    <nav class="tabs flex gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
+      <button class="tab active rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition" data-view="browse" role="tab">Banco</button>
+      <button class="tab rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition" data-view="quiz" role="tab">Quiz</button>
+    </nav>
+  </div>
+  <p id="source-banner" class="banner mx-auto max-w-6xl px-4 pb-2 text-xs text-slate-500" hidden></p>
+  <p id="load-error" class="banner error mx-auto max-w-6xl px-4 pb-2 text-xs font-medium text-rose-600" hidden></p>
 </header>
 
-<main id="view-browse" class="view">
-  <section class="filters" aria-label="Filtros">
-    <label>Eixo
-      <select id="f-eixo"><option value="">Todos</option></select>
+<main id="view-browse" class="view mx-auto max-w-6xl px-4 py-6">
+  <section class="filters flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Filtros">
+    <label class="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Eixo
+      <select id="f-eixo" class="min-w-[10rem] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm font-normal normal-case tracking-normal text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></select>
     </label>
-    <label>Dificuldade
-      <select id="f-difficulty"><option value="">Todas</option></select>
+    <label class="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Dificuldade
+      <select id="f-difficulty" class="min-w-[8rem] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm font-normal normal-case tracking-normal text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></select>
     </label>
-    <label class="grow">Busca
-      <input id="f-search" type="search" placeholder="prompt, alternativas, tags…">
+    <label class="flex min-w-[220px] flex-1 flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Busca
+      <input id="f-search" type="search" placeholder="prompt, alternativas, tags…" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-normal normal-case tracking-normal text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
     </label>
-    <button id="f-clear" class="ghost" type="button">Limpar</button>
+    <button id="f-clear" class="ghost rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50" type="button">Limpar</button>
   </section>
 
-  <p id="counts" class="counts"></p>
+  <p id="counts" class="counts mt-4 text-sm text-slate-500"></p>
 
-  <div class="layout">
-    <ul id="item-list" class="item-list"></ul>
-    <article id="item-detail" class="item-detail">
+  <div class="layout mt-4 grid items-start gap-6 lg:grid-cols-[minmax(260px,360px)_1fr]">
+    <ul id="item-list" class="item-list max-h-[calc(100vh-16rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-sm"></ul>
+    <article id="item-detail" class="item-detail rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <p class="placeholder">Selecione uma questão.</p>
     </article>
   </div>
 </main>
 
-<main id="view-quiz" class="view" hidden>
-  <section id="quiz-start" class="quiz-start">
-    <p>Perguntas de múltipla escolha em ordem aleatória.</p>
-    <label class="inline">Filtrar pelo mesmo eixo/busca do Banco
-      <input id="quiz-use-filters" type="checkbox">
+<main id="view-quiz" class="view mx-auto max-w-6xl px-4 py-6" hidden>
+  <section id="quiz-start" class="quiz-start mx-auto flex max-w-xl flex-col items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <p class="text-slate-600">Perguntas de múltipla escolha em ordem aleatória.</p>
+    <label class="inline flex items-center gap-2 text-sm text-slate-600">
+      <input id="quiz-use-filters" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+      Filtrar pelo mesmo eixo/busca do Banco
     </label>
-    <button id="quiz-begin" type="button">Começar</button>
-    <button id="quiz-reset" type="button" class="ghost">Zerar progresso</button>
-    <p id="quiz-summary" class="counts"></p>
+    <div class="flex flex-wrap gap-2">
+      <button id="quiz-begin" type="button" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">Começar</button>
+      <button id="quiz-reset" type="button" class="ghost rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Zerar progresso</button>
+    </div>
+    <p id="quiz-summary" class="counts text-sm text-slate-500"></p>
   </section>
 
-  <section id="quiz-run" class="quiz-run" hidden>
-    <div class="quiz-head">
+  <section id="quiz-run" class="quiz-run mx-auto max-w-2xl" hidden>
+    <div class="quiz-head mb-3 flex items-center justify-between text-sm text-slate-500">
       <span id="quiz-progress"></span>
       <span id="quiz-score"></span>
     </div>
-    <article id="quiz-card" class="quiz-card"></article>
+    <article id="quiz-card" class="quiz-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"></article>
     <div id="quiz-feedback" class="feedback" hidden></div>
-    <button id="quiz-next" type="button" hidden>Próxima</button>
+    <button id="quiz-next" type="button" class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500" hidden>Próxima</button>
   </section>
 </main>
 

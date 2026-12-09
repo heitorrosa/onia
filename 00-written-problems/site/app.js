@@ -284,11 +284,12 @@ function startApp() {
       var li = document.createElement('li');
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'item' + (rec.id === state.selectedId ? ' selected' : '');
+      btn.className = 'item flex w-full flex-col gap-0.5 border-b border-slate-100 px-3 py-2 text-left text-sm transition hover:bg-slate-50' +
+        (rec.id === state.selectedId ? ' selected border-l-2 border-l-indigo-500 bg-indigo-50' : '');
       btn.innerHTML =
-        '<span class="item-id">' + escapeHtml(rec.id) + '</span>' +
-        '<span class="item-meta">' + escapeHtml(metaLine(rec)) + '</span>' +
-        '<span class="item-snippet">' + escapeHtml(rec.prompt_md.slice(0, 140)) + '</span>';
+        '<span class="item-id text-xs font-semibold text-indigo-700">' + escapeHtml(rec.id) + '</span>' +
+        '<span class="item-meta text-[11px] text-slate-500">' + escapeHtml(metaLine(rec)) + '</span>' +
+        '<span class="item-snippet text-sm text-slate-700">' + escapeHtml(rec.prompt_md.slice(0, 140)) + '</span>';
       btn.addEventListener('click', function () {
         state.selectedId = rec.id;
         renderList();
@@ -300,24 +301,55 @@ function startApp() {
     if (!shown.length) itemList.innerHTML = '<li class="placeholder">Nada corresponde aos filtros.</li>';
   }
 
+  /* Drafts da dissertação do usuário, persistidos por id de questão. */
+  var DRAFT_KEY = 'onia-drafts-v1';
+  function loadDrafts() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveDraft(id, text) {
+    try {
+      var all = loadDrafts();
+      if (text) all[id] = text; else delete all[id];
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(all));
+    } catch (e) { /* ignore */ }
+  }
+
   function renderDetail(rec) {
+    var draft = loadDrafts()[rec.id] || '';
     var html = '';
-    html += '<header class="detail-head"><h2>' + escapeHtml(rec.id) + '</h2><p class="meta">' + escapeHtml(metaLine(rec)) + '</p></header>';
+    html += '<header class="detail-head flex items-start justify-between gap-4 border-b border-slate-100 pb-3"><div><h2 class="text-base font-semibold text-slate-900">' + escapeHtml(rec.id) + '</h2><p class="meta m-0 text-xs text-slate-500">' + escapeHtml(metaLine(rec)) + '</p></div></header>';
     if (rec.tags && rec.tags.length) {
-      html += '<p class="tags">' + rec.tags.map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join(' ') + '</p>';
+      html += '<p class="tags mt-3 flex flex-wrap gap-1.5">' + rec.tags.map(function (t) { return '<span class="tag rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200">' + escapeHtml(t) + '</span>'; }).join(' ') + '</p>';
     }
-    html += '<div class="prompt">' + mdToHtml(rec.prompt_md) + '</div>';
+    html += '<div class="prompt mt-4 text-slate-800">' + mdToHtml(rec.prompt_md) + '</div>';
     if (rec.choices && rec.choices.length) {
-      html += '<ul class="choices">' + rec.choices.map(function (c) {
-        return '<li><strong>' + escapeHtml(c.label) + ')</strong> ' + mdToHtml(c.text) + '</li>';
+      html += '<ul class="choices mt-4 space-y-2">' + rec.choices.map(function (c) {
+        return '<li class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"><strong class="text-slate-900">' + escapeHtml(c.label) + ')</strong> ' + mdToHtml(c.text) + '</li>';
       }).join('') + '</ul>';
     }
+    html += '<div class="compare mt-5 border-t border-slate-100 pt-4">' +
+      '<label for="my-dissertation" class="mb-1 block text-sm font-semibold text-slate-700">Sua dissertação</label>' +
+      '<textarea id="my-dissertation" rows="4" placeholder="Escreva sua dissertação justificando a escolha…" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">' + escapeHtml(draft) + '</textarea>' +
+      '<button id="compare-btn" type="button" class="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-300">Comparar com o gabarito</button>' +
+      '</div>';
+
     var parts = [];
     parts.push('<p><strong>Resposta:</strong> ' + (rec.answer ? escapeHtml(rec.answer) : '<em>não definida</em>') + '</p>');
     if (rec.dissertation) parts.push('<h3>Dissertação</h3>' + mdToHtml(rec.dissertation));
     if (rec.solution_md) parts.push('<h3>Resolução</h3>' + mdToHtml(rec.solution_md));
-    html += '<div class="answer-box">' + parts.join('') + '</div>';
+    html += '<div id="answer-box" class="answer-box mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm" hidden>' +
+      '<div id="my-answer" class="mb-4 border-b border-slate-200 pb-3"></div>' + parts.join('') + '</div>';
+
     itemDetail.innerHTML = html;
+
+    var textarea = $('my-dissertation');
+    textarea.addEventListener('input', function () { saveDraft(rec.id, textarea.value); });
+    $('compare-btn').addEventListener('click', function () {
+      var mine = textarea.value.trim();
+      $('my-answer').innerHTML = '<h3>Sua dissertação</h3>' +
+        (mine ? mdToHtml(mine) : '<p class="placeholder">Você ainda não escreveu nada.</p>');
+      $('answer-box').hidden = false;
+    });
   }
 
   function applyFilters() {
@@ -412,8 +444,8 @@ function startApp() {
     if (!q || q.index >= q.order.length) {
       $('quiz-progress').textContent = 'Fim';
       $('quiz-score').textContent = 'Acertos: ' + q.score + ' / ' + q.order.length;
-      card.innerHTML = '<h2>Quiz concluído</h2><p>Acertos: ' + q.score + ' de ' + q.order.length + '.</p>' +
-        '<button id="quiz-again" type="button">Recomeçar</button>';
+      card.innerHTML = '<h2 class="text-lg font-semibold text-slate-900">Quiz concluído</h2><p class="mt-1 text-slate-600">Acertos: ' + q.score + ' de ' + q.order.length + '.</p>' +
+        '<button id="quiz-again" type="button" class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">Recomeçar</button>';
       $('quiz-again').addEventListener('click', function () { quizClear(); quizBegin(true); });
       return;
     }
@@ -424,14 +456,14 @@ function startApp() {
     $('quiz-progress').textContent = 'Questão ' + (q.index + 1) + ' de ' + q.order.length;
     $('quiz-score').textContent = 'Acertos: ' + q.score;
 
-    var html = '<header class="detail-head"><h2>' + escapeHtml(rec.id) + '</h2><p class="meta">' +
-      escapeHtml(metaLine(rec)) + '</p></header><div class="prompt">' + mdToHtml(rec.prompt_md) + '</div>';
-    html += '<div class="quiz-choices">' + rec.choices.map(function (c) {
-      var cls = 'choice';
-      if (q.answered) {
-        if (c.label === rec.answer) cls += ' correct';
-        else if (c.label === q.picked) cls += ' wrong';
-      }
+    var html = '<header class="detail-head border-b border-slate-100 pb-3"><h2 class="text-base font-semibold text-slate-900">' + escapeHtml(rec.id) + '</h2><p class="meta m-0 text-xs text-slate-500">' +
+      escapeHtml(metaLine(rec)) + '</p></header><div class="prompt mt-4 text-slate-800">' + mdToHtml(rec.prompt_md) + '</div>';
+    html += '<div class="quiz-choices mt-4 flex flex-col gap-2">' + rec.choices.map(function (c) {
+      var cls = 'choice w-full rounded-xl border px-4 py-3 text-left text-sm transition ';
+      if (!q.answered) cls += 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50';
+      else if (c.label === rec.answer) cls += 'correct border-emerald-400 bg-emerald-50 font-medium';
+      else if (c.label === q.picked) cls += 'wrong border-rose-400 bg-rose-50 line-through';
+      else cls += 'border-slate-200 bg-slate-50 text-slate-500';
       return '<button type="button" class="' + cls + '" data-label="' + escapeHtml(c.label) + '"' +
         (q.answered ? ' disabled' : '') + '><strong>' + escapeHtml(c.label) + ')</strong> ' + mdToHtml(c.text) + '</button>';
     }).join('') + '</div>';
@@ -444,12 +476,14 @@ function startApp() {
     if (q.answered) {
       var correct = rec.answer && q.picked === rec.answer;
       feedback.hidden = false;
-      feedback.className = 'feedback ' + (correct ? 'ok' : (rec.answer ? 'bad' : 'neutral'));
+      feedback.className = 'feedback mt-4 rounded-xl border p-4 text-sm ' +
+        (correct ? 'ok border-emerald-300 bg-emerald-50 text-emerald-900'
+          : (rec.answer ? 'bad border-rose-300 bg-rose-50 text-rose-900' : 'neutral border-slate-300 bg-slate-50 text-slate-700'));
       feedback.innerHTML = rec.answer
         ? (correct ? '<strong>Correto!</strong>' : '<strong>Incorreto.</strong> Resposta: ' + escapeHtml(rec.answer)) +
-          (rec.solution_md ? '<div class="solution">' + mdToHtml(rec.solution_md) + '</div>' : '')
+          (rec.solution_md ? '<div class="solution mt-3 text-slate-700">' + mdToHtml(rec.solution_md) + '</div>' : '')
         : '<strong>Sem gabarito definido</strong> para esta questão.' +
-          (rec.solution_md ? '<div class="solution">' + mdToHtml(rec.solution_md) + '</div>' : '');
+          (rec.solution_md ? '<div class="solution mt-3 text-slate-700">' + mdToHtml(rec.solution_md) + '</div>' : '');
       next.hidden = false;
       next.textContent = q.index + 1 >= q.order.length ? 'Ver resultado' : 'Próxima';
     }
