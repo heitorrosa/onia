@@ -8,7 +8,7 @@ A durable, drillable bank of ONIA written questions, migrated from the loose
 | Path | Role |
 |------|------|
 | `questions.jsonl` | The bank: one JSON object per line, UTF-8, LF endings. |
-| `site/` | Dynamic viewer (`index.html`, `app.js`, `style.css`); reads the JSONL at runtime, no build step. |
+| `site/` | Dynamic viewer (`index.html`, `app.js`, `style.css`, generated `data.js`); no build step. |
 
 ## Record schema
 
@@ -61,13 +61,20 @@ lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
 ## Dynamic site (`site/`)
 
 `site/` is a static, build-free viewer: `index.html` + `app.js` + `style.css`,
-vanilla JS and no external assets. At load time it `fetch`es
-`../questions.jsonl` and renders the bank with filters (eixo, difficulty,
-free-text search), an item detail with a reveal button, and a quiz mode
-whose progress is kept in `localStorage`. A banner shows the loaded file. The
-JSONL stays the single source of truth; nothing is copied into `site/`.
+vanilla JS and no external assets. It renders the bank with filters (eixo,
+difficulty, free-text search), an item detail with a reveal button, and a quiz
+mode whose progress is kept in `localStorage`. A banner shows the loaded source.
 
-Browsers block `fetch` of local files over `file://`, so serve the folder:
+`questions.jsonl` is the single source of truth. The viewer prefers the
+generated mirror `site/data.js` (`window.ONIA_QUESTIONS`), so double-clicking
+`index.html` also works over `file://`; without it, it `fetch`es
+`../questions.jsonl` (served mode). After bank edits, regenerate the mirror:
+
+```sh
+node 00-written-problems/site/sync-data.js
+```
+
+For the served mode (or if `data.js` is missing), serve the folder:
 
 ```sh
 python -m http.server 8000

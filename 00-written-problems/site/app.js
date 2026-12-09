@@ -493,6 +493,12 @@ function startApp() {
   }
 
   function loadData() {
+    var embedded = typeof window !== 'undefined' ? window.ONIA_QUESTIONS : null;
+    if (Array.isArray(embedded) && embedded.length) {
+      state.records = embedded;
+      state.source = 'data.js (embutido)';
+      return Promise.resolve(state.records);
+    }
     var sources = ['../questions.jsonl'];
     return sources.reduce(function (chain, src) {
       return chain.catch(function () {
