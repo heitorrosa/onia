@@ -312,20 +312,12 @@ function startApp() {
         return '<li><strong>' + escapeHtml(c.label) + ')</strong> ' + mdToHtml(c.text) + '</li>';
       }).join('') + '</ul>';
     }
-    html += '<button id="reveal" type="button">Mostrar gabarito</button>';
-    html += '<div id="answer-box" class="answer-box" hidden></div>';
+    var parts = [];
+    parts.push('<p><strong>Resposta:</strong> ' + (rec.answer ? escapeHtml(rec.answer) : '<em>não definida</em>') + '</p>');
+    if (rec.dissertation) parts.push('<h3>Dissertação</h3>' + mdToHtml(rec.dissertation));
+    if (rec.solution_md) parts.push('<h3>Resolução</h3>' + mdToHtml(rec.solution_md));
+    html += '<div class="answer-box">' + parts.join('') + '</div>';
     itemDetail.innerHTML = html;
-
-    $('reveal').addEventListener('click', function () {
-      var box = $('answer-box');
-      var parts = [];
-      parts.push('<p><strong>Resposta:</strong> ' + (rec.answer ? escapeHtml(rec.answer) : '<em>não definida</em>') + '</p>');
-      if (rec.dissertation) parts.push('<h3>Dissertação</h3>' + mdToHtml(rec.dissertation));
-      if (rec.solution_md) parts.push('<h3>Resolução</h3>' + mdToHtml(rec.solution_md));
-      box.innerHTML = parts.join('');
-      box.hidden = false;
-      this.hidden = true;
-    });
   }
 
   function applyFilters() {
