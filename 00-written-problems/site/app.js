@@ -308,9 +308,9 @@ function startApp() {
     }
     html += '<div class="prompt">' + mdToHtml(rec.prompt_md) + '</div>';
     if (rec.choices && rec.choices.length) {
-      html += '<ol class="choices" type="A">' + rec.choices.map(function (c) {
+      html += '<ul class="choices">' + rec.choices.map(function (c) {
         return '<li><strong>' + escapeHtml(c.label) + ')</strong> ' + mdToHtml(c.text) + '</li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ul>';
     }
     html += '<button id="reveal" type="button">Mostrar gabarito</button>';
     html += '<div id="answer-box" class="answer-box" hidden></div>';
