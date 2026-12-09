@@ -18,18 +18,19 @@ Every line is an object with exactly these keys:
 |-------|------|---------|
 | `id` | string | Stable id, `onia-qNNN` (zero-padded, 001-100 today). |
 | `eixo` | int 1-8 | ONIA thematic axis (see below). Keyword heuristic for now. |
-| `phase` | string or null | Competition phase. `null` when the source does not say. |
-| `type` | string | `mc`, `code_reading`, `practical` or `dissertation`. |
 | `prompt_md` | string | Question statement as Markdown (no choices, no heading). |
 | `assets` | list of strings | Paths to images/files. Empty until assets are added. |
-| `choices` | list of `{label, text}` | Alternatives for `mc`; empty otherwise. `label` is `A`-`E`. |
-| `answer` | string or null | Correct choice label for `mc`. `null` when not derivable from the source. |
+| `choices` | list of `{label, text}` | Alternatives. `label` is `A`-`E`. |
+| `answer` | string or null | Correct choice label. `null` when not derivable from the source. |
 | `dissertation` | string | Model justification of the chosen alternative. Required (non-empty). |
 | `solution_md` | string | Explanation / resolution text. Required (non-empty). |
 | `points` | int or null | Points for the item (10 in the source). |
 | `difficulty` | string or null | Not derivable from the source; `null` for a human to fill. |
 | `source` | string | Provenance of the migrated item (original question bank file and exam section). |
 | `tags` | list of strings | Matched eixo keywords (heuristic), for filtering. |
+
+Every record is a multiple-choice question (alternatives A-E) with a
+dissertation justifying the chosen alternative.
 
 `answer` is only set when the source states it (e.g. "A alternativa B está
 correta", or the "NÃO é eficaz" exception when the stem asks). Never invent an
@@ -51,8 +52,8 @@ answer: leave it `null` instead.
 1. Edit or append one line in `questions.jsonl` (keep it one object per line).
    For a new item use the next free id, e.g. `onia-q101`.
 2. Keep `id` unique and never reuse a retired id.
-3. For `mc`, every `choices[i].label` must be unique and `answer`, if set, must
-   be one of those labels.
+3. Every `choices[i].label` must be unique and `answer`, if set, must be one
+   of those labels.
 
 Use a text editor or a small script; do not hand-break a JSON object across
 lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
@@ -61,8 +62,8 @@ lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
 
 `site/` is a static, build-free viewer: `index.html` + `app.js` + `style.css`,
 vanilla JS and no external assets. At load time it `fetch`es
-`../questions.jsonl` and renders the bank with filters (eixo, type, difficulty,
-phase, free-text search), an item detail with a reveal button, and a quiz mode
+`../questions.jsonl` and renders the bank with filters (eixo, difficulty,
+free-text search), an item detail with a reveal button, and a quiz mode
 whose progress is kept in `localStorage`. A banner shows the loaded file. The
 JSONL stays the single source of truth; nothing is copied into `site/`.
 
@@ -87,16 +88,12 @@ relative `../questions.jsonl` fetch resolves.
 - Text is UTF-8 with `\r` stripped and a conservative mojibake repair (no
   mojibake remained after the move). A lossless check confirmed every word of
   the original statement survives in `prompt_md` + `choices`.
-- `type`: `mc` when the statement has at least three A-E alternatives; else
-  `code_reading` for code; else `practical` when it has concrete computation
-  (formulas, tables, "calcule/determine/..."), otherwise `dissertation`.
-  The source `type` labels were unreliable and were not trusted.
 - `eixo`: keyword scoring over the eight axis descriptions from the ONIA
   syllabus (OCR text). It is a first pass for human review, not ground truth.
 - `solution_md`/`answer` come from the original exam material only when its section
   actually matches the `questions.json` statement (text similarity >= 0.5).
   13 items had a mismatched section and were left without a solution.
-- `phase`, `difficulty` are `null`: the source does not contain them.
+- `difficulty` is `null`: the source does not contain it.
 - `dissertation` and `solution_md` are required: the bank was completed by authoring the
   missing text from each item's own choices and remaining solution. Records whose
   content was rewritten or completed carry the `authored` tag for human review

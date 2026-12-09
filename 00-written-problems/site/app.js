@@ -16,13 +16,6 @@ var EIXO_NAMES = {
   8: 'Ética, legislação e futuro do trabalho'
 };
 
-var TYPE_NAMES = {
-  mc: 'múltipla escolha',
-  dissertation: 'dissertação',
-  practical: 'prática',
-  code_reading: 'leitura de código'
-};
-
 var QUIZ_KEY = 'onia-quiz-v1';
 
 /* ---------- pure helpers ---------- */
@@ -53,9 +46,7 @@ function filterRecords(records, filters) {
   var query = norm(filters.search).trim().toLowerCase();
   return records.filter(function (rec) {
     if (filters.eixo && String(rec.eixo) !== String(filters.eixo)) return false;
-    if (filters.type && rec.type !== filters.type) return false;
     if (filters.difficulty && norm(rec.difficulty) !== filters.difficulty) return false;
-    if (filters.phase && norm(rec.phase) !== filters.phase) return false;
     if (query) {
       var hay = [
         rec.id, rec.prompt_md, (rec.tags || []).join(' '),
@@ -226,7 +217,7 @@ function startApp() {
   var state = {
     records: [],
     source: '',
-    filters: { eixo: '', type: '', difficulty: '', phase: '', search: '' },
+    filters: { eixo: '', difficulty: '', search: '' },
     selectedId: null,
     quiz: null
   };
@@ -272,32 +263,16 @@ function startApp() {
     fillSelect($('f-difficulty'), uniqueValues(state.records, 'difficulty').map(function (d) {
       return { value: d, label: optionLabel(d, '', diffCounts[d]) };
     }), 'Todas');
-
-    var phaseCounts = countBy(state.records, 'phase');
-    fillSelect($('f-phase'), uniqueValues(state.records, 'phase').map(function (p) {
-      return { value: p, label: optionLabel(p, '', phaseCounts[p]) };
-    }), 'Todas');
-
-    var typeCounts = countBy(state.records, 'type');
-    Array.prototype.forEach.call($('f-type').options, function (opt) {
-      if (!opt.value) return;
-      opt.textContent = opt.value + ' · ' + TYPE_NAMES[opt.value] + ' (' + (typeCounts[opt.value] || 0) + ')';
-    });
   }
 
   function renderCounts() {
     var shown = filtered();
-    var parts = ['Mostrando ' + shown.length + ' de ' + state.records.length];
-    var byType = countBy(shown, 'type');
-    Object.keys(byType).sort().forEach(function (t) { parts.push(t + '=' + byType[t]); });
-    $('counts').textContent = parts.join(' · ');
+    $('counts').textContent = 'Mostrando ' + shown.length + ' de ' + state.records.length;
   }
 
   function metaLine(rec) {
     var bits = ['Eixo ' + rec.eixo];
-    if (rec.type) bits.push(TYPE_NAMES[rec.type] || rec.type);
     if (rec.difficulty) bits.push(rec.difficulty);
-    if (rec.phase) bits.push(rec.phase);
     if (rec.points != null) bits.push(rec.points + ' pts');
     return bits.join(' · ');
   }
@@ -355,9 +330,7 @@ function startApp() {
 
   function applyFilters() {
     state.filters.eixo = $('f-eixo').value;
-    state.filters.type = $('f-type').value;
     state.filters.difficulty = $('f-difficulty').value;
-    state.filters.phase = $('f-phase').value;
     state.filters.search = $('f-search').value;
     if (state.selectedId && !filtered().some(function (r) { return r.id === state.selectedId; })) {
       state.selectedId = null;
@@ -367,13 +340,12 @@ function startApp() {
     renderList();
   }
 
-  ['f-eixo', 'f-type', 'f-difficulty', 'f-phase'].forEach(function (id) {
+  ['f-eixo', 'f-difficulty'].forEach(function (id) {
     $(id).addEventListener('change', applyFilters);
   });
   $('f-search').addEventListener('input', applyFilters);
   $('f-clear').addEventListener('click', function () {
-    $('f-eixo').value = ''; $('f-type').value = ''; $('f-difficulty').value = '';
-    $('f-phase').value = ''; $('f-search').value = '';
+    $('f-eixo').value = ''; $('f-difficulty').value = ''; $('f-search').value = '';
     applyFilters();
   });
 
@@ -388,7 +360,7 @@ function startApp() {
 
   /* ----- quiz ----- */
   function quizPool() {
-    var pool = state.records.filter(function (r) { return r.type === 'mc' && r.choices && r.choices.length; });
+    var pool = state.records.filter(function (r) { return r.choices && r.choices.length; });
     if ($('quiz-use-filters').checked) {
       var ids = {};
       filtered().forEach(function (r) { ids[r.id] = true; });
