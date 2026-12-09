@@ -1,17 +1,13 @@
 # 00-written-problems
 
 A durable, drillable bank of ONIA written questions, migrated from the loose
-`question-bank/` data. One JSON record per line in
-`questions.jsonl`; `validate.py` checks it and `build.py` renders it.
+`question-bank/` data. One JSON record per line in `questions.jsonl`.
 
 ## Files
 
 | Path | Role |
 |------|------|
 | `questions.jsonl` | The bank: one JSON object per line, UTF-8, LF endings. |
-| `validate.py` | Stdlib schema + consistency check (accepts an optional path). Exit 0 means valid. |
-| `build.py` | Renders `questions.jsonl` into `exam.md`. |
-| `exam.md` | **Generated** - do not edit; run `build.py`. |
 | `site/` | Dynamic viewer (`index.html`, `app.js`, `style.css`); reads the JSONL at runtime, no build step. |
 
 ## Record schema
@@ -57,20 +53,9 @@ answer: leave it `null` instead.
 2. Keep `id` unique and never reuse a retired id.
 3. For `mc`, every `choices[i].label` must be unique and `answer`, if set, must
    be one of those labels.
-4. Run `python validate.py` (exit 0 = valid), then `python build.py`.
 
 Use a text editor or a small script; do not hand-break a JSON object across
 lines. `json.dumps(rec, ensure_ascii=False)` gives the canonical one-line form.
-
-## Commands
-
-```sh
-python 00-written-problems/validate.py   # exit 0 + per-type/per-eixo counts
-python 00-written-problems/build.py      # writes exam.md
-```
-
-Both scripts resolve paths relative to their own file, so they work from any
-working directory.
 
 ## Dynamic site (`site/`)
 
